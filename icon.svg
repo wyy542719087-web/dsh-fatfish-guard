@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img">
+  <title>Fatfish Guard · 肥鱼魔王护</title>
+  <defs><clipPath id="belly"><ellipse cx="70.5" cy="74" rx="45.5" ry="38"/></clipPath></defs>
+  <rect x="1" y="1" width="126" height="126" rx="31" fill="#103341"/>
+  <g stroke="#103341" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M39 76 9 55 13 78 8 99Z" fill="#eb633f"/>
+    <path d="M52 45 43 21 61 28 70 10 80 27 99 18 92 45Z" fill="#ffcc54"/>
+    <ellipse cx="70.5" cy="74" rx="45.5" ry="38" stroke="none" fill="#ff865c"/>
+    <ellipse cx="88.5" cy="106.5" rx="44.5" ry="24.5" stroke="none" fill="#ffe1a0" clip-path="url(#belly)"/>
+    <ellipse cx="70.5" cy="74" rx="45.5" ry="38" fill="none"/>
+    <path d="M81 72q5 8 11 0M65 49l11 3m20 0 9-4" fill="none"/>
+    <path d="M58 78 40 73 42 88Z" fill="#eb633f"/>
+  </g>
+  <g fill="#103341"><ellipse cx="73" cy="63.5" rx="4" ry="5.5"/><ellipse cx="99" cy="63.5" rx="4" ry="5.5"/></g>
+  <g fill="#e6593f"><ellipse cx="66" cy="75" rx="5" ry="3"/><ellipse cx="106" cy="75" rx="5" ry="3"/></g>
+</svg>

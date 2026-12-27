@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "肥鱼魔王护",
+    "detail": "README.zh-CN.md",
+    "description": "DeepSeek Harness 创造模式的插件护航。Agent 通过 plugin_manager 改插件开关时自动存档。卸载、安装脚本授权等高风险操作先让模型解释，再由你二次确认。DSH 打不开也能离线撤销最近一步。仅恢复启用状态。"
+  }
+}

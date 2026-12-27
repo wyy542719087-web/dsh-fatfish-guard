@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Fatfish Guard",
+    "detail": "README.md",
+    "description": "A DeepSeek Harness plugin for Creator mode on Windows. Saves activation changes made through plugin_manager, asks for confirmation after an AI risk explanation, and lets you undo the last supported switch offline if DSH fails to start."
+  }
+}

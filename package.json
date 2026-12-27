@@ -1,0 +1,73 @@
+{
+  "name": "@local/dsh-guardian",
+  "version": "0.2.0",
+  "description": "Fatfish Guard · 肥鱼魔王护 | DeepSeek Harness (DSH) plugin for activation snapshots, risk confirmation and offline rollback on Windows. 创造模式插件启停存档、风险二次确认与离线救援。",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=24.2.0",
+    "dsh": "^0.3.0-rc.4"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "exports": {
+    ".": "./index.mjs",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.mjs",
+    "decision.mjs",
+    "storage.mjs",
+    "rescue.mjs",
+    "locale/*.json",
+    "icon.svg",
+    "cordis.patch.yml",
+    "messages.mjs",
+    "README.zh-CN.md",
+    "docs/images/rescue-zh.png",
+    "docs/images/rescue-en.png"
+  ],
+  "scripts": {
+    "test": "node --test \"test/*.test.mjs\""
+  },
+  "author": "Neil",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/wyy542719087-web/dsh-fatfish-guard.git"
+  },
+  "homepage": "https://github.com/wyy542719087-web/dsh-fatfish-guard",
+  "bugs": {
+    "url": "https://github.com/wyy542719087-web/dsh-fatfish-guard/issues"
+  },
+  "keywords": [
+    "deepseek-harness",
+    "deepseek-harness-plugin",
+    "dsh-plugin",
+    "dsh-guardian",
+    "fatfish-guard",
+    "creator-mode",
+    "plugin-manager",
+    "plugin-activation",
+    "snapshot",
+    "undo",
+    "rollback",
+    "offline-recovery",
+    "rescue",
+    "risk-confirmation",
+    "windows",
+    "肥鱼魔王护",
+    "创造模式",
+    "插件管理",
+    "插件冲突",
+    "启停存档",
+    "插件回滚",
+    "离线救援",
+    "无法启动",
+    "打不开",
+    "风险确认"
+  ]
+}

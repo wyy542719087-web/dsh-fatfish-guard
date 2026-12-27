@@ -1,0 +1,49 @@
+肥鱼魔王护  /  Fatfish Guard                                      Neil · MIT
+
+DSH 打不开了？
+
+    先彻底退出 DSH 服务。只关网页还不够。
+    双击「DSH 打不开？点我」，核对插件名和时间。
+    点「看看怎么撤销」，想好了再确认。看一眼不会修改配置。
+    如果上一步已经是救援，别急着再撤销，故障可能会回来。
+
+刚下载，想先试试？
+
+    双击「DSH 打不开？点我」。没有存档时，点「演练一次」。
+    两个语言入口是同一个程序，任选一个。它们都能切换语言。
+
+装进 DSH
+
+    1. 完整解压后保留这个文件夹。打开里面的 plugin 文件夹。
+    2. 点一下资源管理器的地址栏，复制完整路径。
+    3. 在 DSH 里选「插件 → 添加插件 → 安装第三方插件」，粘贴路径。
+    4. 安装并启用，按提示重启。对 Agent 说「用 guardian_status 看看护航准备好了吗」。
+
+只保护 Agent 用 plugin_manager 改动的受支持插件开关。刚装好没有存档很正常。
+不能撤回版本、依赖、源码、脚本授权或文件迁移。请保留原来的 Node.js。
+本版救援程序未签名。请核对发布来源和校验值。详细说明见 plugin/README.zh-CN.md。
+
+
+DSH won't start?
+
+    Stop the DSH service. Closing the browser tab alone is not enough.
+    Double-click “DSH won’t open – Click me” and check the plugin and time.
+    Choose “Review undo”. Only the final confirmation changes settings.
+    If rescue was the last step, another undo could bring back the crash.
+
+Just looking?
+
+    Open either rescue app. With no restore points, choose “Try a demo”.
+    Both launchers run the same app. Switch languages at the top right.
+
+Install
+
+    1. Extract the whole archive to a folder you will keep. Open its plugin folder.
+    2. Click the File Explorer address bar and copy the full path.
+    3. In DSH, choose Plugins → Add plugin → Install a third-party plugin. Paste the path.
+    4. Install, enable and restart as prompted. Ask your agent to run guardian_status.
+
+Only supported activation changes made through the agent's plugin_manager are recorded.
+No version, dependency, code, script permission or file migration rollback.
+Keep the original Node.js runtime. The rescue app is unsigned. Check the source and hashes.
+For more information, see plugin/README.md.
