@@ -1,0 +1,73 @@
+{
+  "format": 1,
+  "title": {
+    "zh": "肥鱼魔王护 · Neil",
+    "en": "Fatfish Guard · Neil"
+  },
+  "description": {
+    "zh": "作者维护的单插件索引。仅包含肥鱼魔王护。",
+    "en": "A single-plugin index maintained by the author."
+  },
+  "plugins": [
+    {
+      "name": "@local/dsh-guardian",
+      "title": {
+        "zh": "肥鱼魔王护",
+        "en": "Fatfish Guard"
+      },
+      "description": {
+        "zh": "DeepSeek Harness 创造模式的插件护航。Agent 通过 plugin_manager 改插件开关时自动存档。卸载、安装脚本授权等高风险操作先让模型解释，再由你二次确认。DSH 打不开也能离线撤销最近一步。仅恢复启用状态。",
+        "en": "A DeepSeek Harness plugin for Creator mode on Windows. Saves activation changes made through plugin_manager, asks for confirmation after an AI risk explanation, and lets you undo the last supported switch offline if DSH fails to start."
+      },
+      "author": "Neil",
+      "homepage": "https://github.com/wyy542719087-web/dsh-fatfish-guard",
+      "repository": {
+        "url": "https://github.com/wyy542719087-web/dsh-fatfish-guard"
+      },
+      "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCIgcm9sZT0iaW1nIj4KICA8dGl0bGU+RmF0ZmlzaCBHdWFyZCDCtyDogqXpsbzprZTnjovmiqQ8L3RpdGxlPgogIDxkZWZzPjxjbGlwUGF0aCBpZD0iYmVsbHkiPjxlbGxpcHNlIGN4PSI3MC41IiBjeT0iNzQiIHJ4PSI0NS41IiByeT0iMzgiLz48L2NsaXBQYXRoPjwvZGVmcz4KICA8cmVjdCB4PSIxIiB5PSIxIiB3aWR0aD0iMTI2IiBoZWlnaHQ9IjEyNiIgcng9IjMxIiBmaWxsPSIjMTAzMzQxIi8+CiAgPGcgc3Ryb2tlPSIjMTAzMzQxIiBzdHJva2Utd2lkdGg9IjQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCI+CiAgICA8cGF0aCBkPSJNMzkgNzYgOSA1NSAxMyA3OCA4IDk5WiIgZmlsbD0iI2ViNjMzZiIvPgogICAgPHBhdGggZD0iTTUyIDQ1IDQzIDIxIDYxIDI4IDcwIDEwIDgwIDI3IDk5IDE4IDkyIDQ1WiIgZmlsbD0iI2ZmY2M1NCIvPgogICAgPGVsbGlwc2UgY3g9IjcwLjUiIGN5PSI3NCIgcng9IjQ1LjUiIHJ5PSIzOCIgc3Ryb2tlPSJub25lIiBmaWxsPSIjZmY4NjVjIi8+CiAgICA8ZWxsaXBzZSBjeD0iODguNSIgY3k9IjEwNi41IiByeD0iNDQuNSIgcnk9IjI0LjUiIHN0cm9rZT0ibm9uZSIgZmlsbD0iI2ZmZTFhMCIgY2xpcC1wYXRoPSJ1cmwoI2JlbGx5KSIvPgogICAgPGVsbGlwc2UgY3g9IjcwLjUiIGN5PSI3NCIgcng9IjQ1LjUiIHJ5PSIzOCIgZmlsbD0ibm9uZSIvPgogICAgPHBhdGggZD0iTTgxIDcycTUgOCAxMSAwTTY1IDQ5bDExIDNtMjAgMCA5LTQiIGZpbGw9Im5vbmUiLz4KICAgIDxwYXRoIGQ9Ik01OCA3OCA0MCA3MyA0MiA4OFoiIGZpbGw9IiNlYjYzM2YiLz4KICA8L2c+CiAgPGcgZmlsbD0iIzEwMzM0MSI+PGVsbGlwc2UgY3g9IjczIiBjeT0iNjMuNSIgcng9IjQiIHJ5PSI1LjUiLz48ZWxsaXBzZSBjeD0iOTkiIGN5PSI2My41IiByeD0iNCIgcnk9IjUuNSIvPjwvZz4KICA8ZyBmaWxsPSIjZTY1OTNmIj48ZWxsaXBzZSBjeD0iNjYiIGN5PSI3NSIgcng9IjUiIHJ5PSIzIi8+PGVsbGlwc2UgY3g9IjEwNiIgY3k9Ijc1IiByeD0iNSIgcnk9IjMiLz48L2c+Cjwvc3ZnPgo=",
+      "metadata": {
+        "keywords": [
+          "deepseek-harness",
+          "deepseek-harness-plugin",
+          "dsh-plugin",
+          "dsh-guardian",
+          "fatfish-guard",
+          "creator-mode",
+          "plugin-manager",
+          "plugin-activation",
+          "snapshot",
+          "undo",
+          "rollback",
+          "offline-recovery",
+          "rescue",
+          "risk-confirmation",
+          "windows",
+          "肥鱼魔王护",
+          "创造模式",
+          "插件管理",
+          "插件冲突",
+          "启停存档",
+          "插件回滚",
+          "离线救援",
+          "无法启动",
+          "打不开",
+          "风险确认"
+        ]
+      },
+      "versions": [
+        {
+          "version": "0.2.0",
+          "publishTimestamp": 1798395805,
+          "source": {
+            "type": "git",
+            "url": "https://github.com/wyy542719087-web/dsh-fatfish-guard",
+            "commit": "cfb89641c28a72595254f1f801d7e87ddf5dc202"
+          },
+          "engines": {
+            "dsh": "^0.3.0-rc.4"
+          }
+        }
+      ]
+    }
+  ]
+}
