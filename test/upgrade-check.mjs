@@ -12,6 +12,9 @@ const modules=async path=>({
   rescue:await import(pathToFileURL(join(path,'rescue.mjs')))
 })
 const old=await modules(resolve(process.argv[2]))
+const version=JSON.parse(readFileSync(resolve(process.argv[2],'package.json'),'utf8')).version
+const legacy=version==='0.1.0'
+const patchSample=legacy?'[ { id: calc, disabled: true } ]\n':'- id: calc\n  disabled: true\n'
 const fresh=await modules(process.argv[3]?resolve(process.argv[3]):dirname(import.meta.dirname))
 const root=mkdtempSync(join(tmpdir(),'Guardian 升级 (测试)&! '))
 const read=file=>readFileSync(file,'utf8')
@@ -26,7 +29,7 @@ try{
     const cmd=old.rescue.prepare(dir,vault)
     const isPatch=variant==='patch'
     const tx=old.storage.begin(dir,vault,{action:isPatch?'set_plugin':'set_bundle',target:'calc',enabled:!isPatch})
-    if(isPatch)writeFileSync(patch,'[ { id: calc, disabled: true } ]\n')
+    if(isPatch)writeFileSync(patch,patchSample)
     else write(['base','calc'])
     old.storage.finish(tx)
     if(variant==='restore')old.storage.restore(dir,vault,tx.id)
@@ -45,15 +48,15 @@ try{
     }else{
       assert.equal(action.status,0,action.stderr)
       assert.match(action.stdout,/已还原配置/)
-      assert.match(action.stdout,/旧版记录/)
+      assert.equal(/旧版记录/.test(action.stdout),legacy,'Wrong legacy warning for '+version)
       assert.equal(existsSync(patch),false)
       assert.deepEqual(names(),variant==='restore'?['base','calc']:['base'])
       const item=fresh.storage.status(dir,vault).items[0]
       assert.ok(item.ready)
       fresh.storage.restore(dir,vault,item.id)
-      if(isPatch)assert.equal(read(patch),'[ { id: calc, disabled: true } ]\n')
+      if(isPatch)assert.equal(read(patch),patchSample)
       else assert.deepEqual(names(),variant==='restore'?['base']:['base','calc'])
     }
-    console.log('PASS  previous release · '+variant)
+    console.log('PASS  previous release '+version+' · '+variant)
   }
 }finally{rmSync(root,{force:true,recursive:true,maxRetries:3})}
