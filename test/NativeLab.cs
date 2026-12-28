@@ -21,6 +21,7 @@ namespace Fatfish {
           // Composite each native control at its actual layout coordinates.
           using(var pg=Graphics.FromImage(content)){
             foreach(Control control in f.Controls){
+              if(control.Width==0 || control.Height==0)continue;
               if(control==f.Profiles && (f.Folders.Length<=1||f.Demo))continue;
               if(control==f.Secondary && f.Demo && f.Data.state=="done")continue;
               using(var b=new Bitmap(control.Width,control.Height)){
@@ -34,6 +35,14 @@ namespace Fatfish {
       }
     }
     static void Verify(RescueForm f){
+      foreach(Control c in new Control[]{f.Head,f.Sub,f.Target,f.Hint,f.Brand,f.Category,f.Source}){
+        if(c.Width==0 || c.Height==0)continue;
+        Check(f.ClientRectangle.Contains(c.Bounds),"Outside viewport "+c.Text);
+        foreach(Control o in new Control[]{f.Head,f.Sub,f.Target,f.Hint,f.Brand,f.Category,f.Source}){
+          if(c==o||o.Width==0||o.Height==0)continue;
+          Check(!c.Bounds.IntersectsWith(o.Bounds),"Control covered: "+c.Text+" / "+o.Text);
+        }
+      }
       foreach(var label in new Label[]{f.Head,f.Sub,f.Hint,f.Brand,f.Category}){
         var size=TextRenderer.MeasureText(label.Text,label.Font,new Size(label.Width,999),
           TextFormatFlags.WordBreak|TextFormatFlags.NoPrefix);
@@ -56,6 +65,13 @@ namespace Fatfish {
       Application.EnableVisualStyles();
       Application.SetCompatibleTextRenderingDefault(false);
       if(args[0]=="icon"){Art.WriteIco(args[1]);return;}
+      if(args[0]=="avatar"){
+        using(var bitmap=new Bitmap(96,96)){
+          using(var g=Graphics.FromImage(bitmap))Art.DrawMascot(g,new Rectangle(0,0,96,96),true);
+          bitmap.Save(args[1],ImageFormat.Png);
+        }
+        return;
+      }
       if(args[0]=="shipped"){
         // Exercise the form from the exact extracted WinExe, including its
         // embedded modules. Keep it invisible in the synthetic test profile.
@@ -129,13 +145,22 @@ namespace Fatfish {
       foreach(bool zh in new bool[]{true,false})foreach(float scale in new float[]{1f,1.25f,1.5f,2f}){
         using(var f=new RescueForm(zh,true,scale)) {
           string pre=Path.Combine(args[1],(zh?"zh-":"en-"));
-          foreach(var state in new[]{"empty","choose","node","busy","error","unknown","ready","confirm","reverse","done","writing","legacy","long","blocked"}) {
+          foreach(var state in new[]{"empty","choose","node","busy","error","unknown","ready","confirm","reverse","done","writing","legacy","long","blocked","disabled","patch","install","again","loading","longReview","firstError","multiReady"}) {
             f.Folders=state=="choose"?new string[]{"a","b"}:new string[0];
             if(state=="choose"){f.Profiles.Items.Add(zh?"选择 DSH…":"Choose DSH…");f.Profiles.SelectedIndex=0;}
             f.Data=new Snapshot{state=state,profile="home / web",target="mini-counter",action="set_bundle",enabled=true,
               kind="bundles",at="2026-12-27T22:45:00+08:00",reason=zh?"相关配置已有变化，已停止自动撤销。":"Related settings have changed. Undo is paused to protect your edits."};
-            f.Confirming=state=="confirm" || state=="reverse" || state=="legacy";
-            if(state=="empty"||state=="choose"||state=="node"){f.Data.target=f.Data.action=f.Data.profile=f.Data.at=null;}
+            f.Confirming=state=="confirm" || state=="reverse" || state=="legacy" || state=="longReview";
+            if(state=="empty"||state=="choose"||state=="node"||state=="error"||state=="loading"||state=="writing"||state=="firstError"){
+              f.Data.target=f.Data.action=f.Data.profile=f.Data.at=f.Data.reason=null;
+            }
+            if(state=="firstError")f.Data.state="blocked";
+            if(state=="multiReady"){f.Folders=new string[]{"web-abcdef000001","web-abcdef000002"};f.Folder=f.Folders[0];f.Data.state="ready";}
+            if(state=="disabled"){f.Data.state="ready";f.Data.enabled=false;}
+            if(state=="patch"){f.Data.state="ready";f.Data.enabled=false;f.Data.kind="patch";}
+            if(state=="install"){f.Data.state="ready";f.Data.action="install_bundle";}
+            if(state=="again"){f.Data.state="ready";f.Data.action="restore";f.Data.enabled=null;}
+            if(state=="longReview"){f.Data.target="@example/"+new string('m',205);f.Data.enabled=false;}
             if(state=="long"){f.Data.state="ready";f.Data.target="@example/"+new string('m',205);}
             if(f.Confirming)f.Data.state="ready";
             if(state=="reverse")f.Data.action="restore";
@@ -151,7 +176,7 @@ namespace Fatfish {
           Check(f.Demo && f.Data.state=="done","demo did not finish");Verify(f);
         }
       }
-      Console.WriteLine("PASS  "+count+" window layouts plus bilingual demo flows");
+      Console.WriteLine("PASS  "+count+" window layouts with overlap checks plus bilingual demo flows");
     }
   }
 }

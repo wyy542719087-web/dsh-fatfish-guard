@@ -65,20 +65,20 @@ export function attach(ctx,vault) {
     output:{schema:{type:'string'},render:(_,value)=>[{type:'text',text:value}]},
     async execute(args={}) {
       const lang=language(args.language), t=words(lang)
-      if (startupError) return t('护航尚未就绪。','I am not ready yet. ')+notice(startupError,lang)
+      if (startupError) return t('插件保护尚未就绪。','Fatfish Guard is not ready. ')+notice(startupError,lang)
       try {
         check()
         const {items,bytes}=status(dir,vault)
         const item=items[0]
-        return [brand[lang]+t(' · 只看守 Agent 的 plugin_manager 操作',' · Watching agent calls to plugin_manager only'),
+        return [brand[lang]+t(' · 仅保护 Agent 通过 plugin_manager 执行的操作',' · Coverage limited to agent calls to plugin_manager'),
           t('本地存档 '+items.length+' 份，约 ','Local records  '+items.length+'  ·  ')+Math.ceil(bytes/1024)+' KiB',
           item ? t('最近变更 ','Last change  ')+item.target+t('。',' · ')+reason(item,lang) :
-            t('鱼兜还是空的。还没有启用变更。','Nothing in the net yet. No activation changes recorded.'),
+            t('暂无插件启停记录。','No activation changes recorded.'),
           process.platform==='win32'
-            ? t('紧急救援请先完全退出 DSH 服务，双击解压目录里的「DSH 打不开？点我」。','For offline rescue, stop the DSH service and double-click “DSH won’t open – Click me” in the extracted folder.')
-            : t('紧急救援请先完全退出 DSH 服务，再打开独立入口。','For offline rescue, stop the DSH service, then open rescue.'),
-          process.platform==='win32' ? t('多套 DSH 时核对编号末六位  ','If you see multiple profiles, match the last six characters  ')+basename(vault).slice(-6) : join(vault,'rescue.mjs')].join('\n')
-      } catch (err) { return t('无法读取护航记录。','I cannot read the history. ')+notice(err,lang) }
+            ? t('紧急救援前请先停止 DSH 服务，再双击解压目录中的「DSH 打不开？点我」。','For offline rescue, stop the DSH service and double-click “DSH won’t open – Click me” in the extracted folder.')
+            : t('紧急救援前请先停止 DSH 服务，再打开救援程序。','Stop the DSH service before opening the offline rescue tool.'),
+          process.platform==='win32' ? t('有多套 DSH 时，请核对配置编号的末六位  ','If you see multiple profiles, match the last six characters  ')+basename(vault).slice(-6) : join(vault,'rescue.mjs')].join('\n')
+      } catch (err) { return t('无法读取存档。','History unavailable. ')+notice(err,lang) }
     }
   })
 
@@ -92,14 +92,14 @@ export function attach(ctx,vault) {
     if ((args.action==='set_plugin' || args.action==='set_bundle' || args.action==='set_version_exemption') &&
         typeof args.enabled!=='boolean') throw new Error(t('请明确指定启用或停用。','Please specify enable or disable.'))
     if (!track && !rule) return next()
-    if (exec.host) throw new Error(t('护航无法保存远端实例，已停止。','I cannot save a remote profile. Stopping here.'))
-    if (active) throw new Error(t('正在处理另一笔插件变更，请稍后再试。','One change at a time. Wait for the previous one to finish.'))
+    if (exec.host) throw new Error(t('无法为远程 DSH 存档，操作已停止。','Cannot save a restore point for a remote DSH profile.'))
+    if (active) throw new Error(t('正在处理其他插件变更，请稍后再试。','Another plugin change is in progress. Try again later.'))
     if (startupError && track) throw failed(startupError)
     active=true
     try {
       exec.signal.throwIfAborted()
       const target=args.action==='install_bundle' ? packageName(args.target) : args.target
-      if (!target) throw new Error(t('无法确认插件身份，请使用本地插件目录的绝对路径或确切的包名。','I cannot identify the plugin. Use its exact package name or the full path to its local folder.'))
+      if (!target) throw new Error(t('无法确认插件。请提供本地插件文件夹的完整路径或准确包名。','Unknown plugin. Use its exact package name or the full path to its local folder.'))
       if (args.action==='install_bundle' && ((args.enabled!==undefined && typeof args.enabled!=='boolean') ||
           (args.approvedBuilds!==undefined && !Array.isArray(args.approvedBuilds))))
         throw new Error(t('请检查安装选项和脚本授权清单。','Check the installation options and the list of allowed scripts.'))
@@ -125,7 +125,7 @@ export function attach(ctx,vault) {
         try {
           if (finish(tx).conflict) throw new Error('同时检测到其他变化，不能撤销这次操作。')
         } catch (err) {
-          throw new Error(t('插件操作可能已生效，但未能核实存档。不要自动重试。','The change may have taken effect. I could not verify the restore point. Do not retry automatically. ')+notice(err,lang))
+          throw new Error(t('插件操作可能已生效，但未能核实存档。不要自动重试。','The change may have taken effect. The restore point could not be verified. Do not retry automatically. ')+notice(err,lang))
         }
       }
     } finally { active=false }

@@ -1,24 +1,22 @@
 # Fatfish Guard · 肥鱼魔王护
 
+## 0.2.1
+
+- Windows 救援窗口、程序图标和 DSH 插件图标统一使用鲸鱼娘形象。
+- 简化中英文救援窗口和安装说明，明确显示插件、变更时间和撤销影响。
+- 更新「查看撤销详情」和「确认撤销」的按钮文字。还原插件设置后，需重新打开 DSH 验证启动情况。
+
+- Added a whale-girl illustration and matching Windows and DSH icons.
+- Simplified the rescue window and setup guide in both languages. The window shows the plugin, time and effect of undo.
+- Clarified the **Review undo** and **Confirm undo** steps. After restoring settings, reopen DSH to check that it starts.
+
 ## 0.2.0
 
-### 中文
+- 新增 Windows 离线救援窗口、演练、中英文插件详情和可选索引。兼容 0.1.0 的本机记录。
+- 加强风险确认和还原前的配置检查。安装脚本的长期授权无法通过撤销开关收回。
 
-**DSH 打不开？点我。** 从解压目录双击就能进离线救援。先看插件和时间，再决定是否撤销。没有存档也能演练一次。两次点在同一个位置不会直接确认。
-
-- 启用、停用和安装后启用的单个开关可以留恢复点。遇到配置被改过、记录对不上或其他进程正在操作时会停下来。
-- 卸载、版本例外、脚本授权和停用指定关键组件需要单次确认。模型用中英文解释后果，插件给出操作名、目标和更稳妥的做法。
-- 兼容 0.1.0 的本机记录。旧记录只能检查目标文件。撤销救援本身可能重新触发原来的故障。
-- 新增双语详情、图标、可选的插件索引和 Windows 图形救援程序。作者 Neil，采用 MIT 许可证。
-
-### English
-
-**DSH won’t open – Click me.** Double-click the Windows app to review your last change offline. Try a demo with an empty history. Clicking twice in the same place cannot authorize an undo.
-
-- Record a supported activation change, including a switch flipped during installation. Recovery stops on stale settings, mismatched records and detected contention.
-- Review removal, version exemptions, persistent script permissions and disabling listed critical components. The model explains consequences in both languages. The plugin supplies the action, target and safer option.
-- Reuse local 0.1.0 records. Older records can check only the target file. Undoing a rescue can reintroduce the failure.
-- Added bilingual details, a new icon, an optional plugin index and a Windows rescue window. Released under MIT by Neil.
+- Added the Windows rescue app, demo, bilingual plugin details and optional index. Local records from 0.1.0 remain supported.
+- Improved risk prompts and checks before recovery. Undoing a switch cannot revoke lasting script permissions.
 
 ## 0.1.0
 

@@ -88,7 +88,7 @@ try {
   const config=read(manifest)
   const pkg=join(modules,owner)
   mkdirSync(join(pkg,'locale'),{recursive:true})
-  for(const f of ['package.json','index.mjs','decision.mjs','storage.mjs','rescue.mjs','messages.mjs','cordis.patch.yml','icon.svg','locale/en.json','locale/zh.json']) copyFileSync(join(src,f),join(pkg,f))
+  for(const f of ['package.json','index.mjs','decision.mjs','storage.mjs','rescue.mjs','messages.mjs','cordis.patch.yml','icon.png','locale/en.json','locale/zh.json']) copyFileSync(join(src,f),join(pkg,f))
   config.dependencies[owner]='file:./node_modules/'+owner
   fixture(config,example,"export function apply() { if(['broken','reopen'].includes(process.env.GUARDIAN_LAB_CASE)) setTimeout(()=>{throw new Error('GUARDIAN_TEST_BAD_START')},30) }",'- insert:\n    - id: guardian-example\n      name: "@local/guardian-example"\n')
   fixture(config,'@local/guardian-probe',readFileSync(join(import.meta.dirname,'probe.mjs')),'- insert:\n    - id: guardian-probe\n      name: "@local/guardian-probe"\n')

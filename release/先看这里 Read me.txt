@@ -1,49 +1,46 @@
-肥鱼魔王护  /  Fatfish Guard                                      Neil · MIT
+肥鱼魔王护 / Fatfish Guard 0.2.1                               Neil · MIT
 
-DSH 打不开了？
+DSH 无法启动时
 
-    先彻底退出 DSH 服务。只关网页还不够。
-    双击「DSH 打不开？点我」，核对插件名和时间。
-    点「看看怎么撤销」，想好了再确认。看一眼不会修改配置。
-    如果上一步已经是救援，别急着再撤销，故障可能会回来。
+    1. 在启动器里停止 DSH 服务，或关闭对应的服务窗口。只关网页可能不够。
+    2. 双击「DSH 打不开？点我」。如有多套 DSH，在窗口上方选择对应的配置。
+    3. 核对插件名和时间，点「查看撤销详情」。点「取消」可保留当前设置。
+    4. 点「确认撤销」。看到「已还原插件设置」后，重新打开 DSH。
 
-刚下载，想先试试？
+只能撤销最近一次受支持的开关变更。如果上次操作是还原，继续撤销可能让故障重现。
 
-    双击「DSH 打不开？点我」。没有存档时，点「演练一次」。
-    两个语言入口是同一个程序，任选一个。它们都能切换语言。
+首次安装
 
-装进 DSH
-
-    1. 完整解压后保留这个文件夹。打开里面的 plugin 文件夹。
-    2. 点一下资源管理器的地址栏，复制完整路径。
+    1. 完整解压并保留这个文件夹。打开里面的 plugin 文件夹。
+    2. 点击资源管理器地址栏，复制完整路径。
     3. 在 DSH 里选「插件 → 添加插件 → 安装第三方插件」，粘贴路径。
-    4. 安装并启用，按提示重启。对 Agent 说「用 guardian_status 看看护航准备好了吗」。
+    4. 安装并启用，按提示重启。请 Agent 调用 guardian_status 检查状态。
 
-只保护 Agent 用 plugin_manager 改动的受支持插件开关。刚装好没有存档很正常。
-不能撤回版本、依赖、源码、脚本授权或文件迁移。请保留原来的 Node.js。
-本版救援程序未签名。请核对发布来源和校验值。详细说明见 plugin/README.zh-CN.md。
+启用后才开始记录 Agent 经插件管理工具改动的开关。没有存档时可点「演练一次」。
+演练不会修改真实配置。中英文入口功能相同，可在窗口内切换语言。
+救援不会撤回安装、卸载、版本变更、脚本授权或文件迁移。请保留 DSH 使用的 Node.js。
+救援程序未签名，请核对发布来源和校验值。详情见 plugin/README.zh-CN.md。
 
 
-DSH won't start?
+If DSH won't start
 
-    Stop the DSH service. Closing the browser tab alone is not enough.
-    Double-click “DSH won’t open – Click me” and check the plugin and time.
-    Choose “Review undo”. Only the final confirmation changes settings.
-    If rescue was the last step, another undo could bring back the crash.
+    1. Stop DSH in the launcher or close its server window. Closing the browser tab may leave it running.
+    2. Double-click “DSH won’t open – Click me”. If needed, select a profile at the top of the window.
+    3. Check the plugin and time. Choose “Review undo”. Select “Cancel” to keep your settings.
+    4. Choose “Confirm undo”. When you see “Plugin settings restored”, reopen DSH.
 
-Just looking?
-
-    Open either rescue app. With no restore points, choose “Try a demo”.
-    Both launchers run the same app. Switch languages at the top right.
+Only the latest supported switch can be undone. Undoing a restore can bring back the original problem.
 
 Install
 
-    1. Extract the whole archive to a folder you will keep. Open its plugin folder.
+    1. Extract the entire archive to a folder you will keep. Open its plugin folder.
     2. Click the File Explorer address bar and copy the full path.
     3. In DSH, choose Plugins → Add plugin → Install a third-party plugin. Paste the path.
     4. Install, enable and restart as prompted. Ask your agent to run guardian_status.
 
-Only supported activation changes made through the agent's plugin_manager are recorded.
-No version, dependency, code, script permission or file migration rollback.
-Keep the original Node.js runtime. The rescue app is unsigned. Check the source and hashes.
-For more information, see plugin/README.md.
+Recording starts when you enable Fatfish Guard and covers switches changed by the agent's plugin manager.
+With no records, choose “Try a demo” to practice without changing settings.
+Both launchers open the same app. Switch languages in the window.
+Recovery cannot reverse installation, removal, version changes, script permissions or file migrations.
+Keep the Node.js runtime used by DSH. The app is unsigned. Verify the source and checksum.
+See plugin/README.md for details.

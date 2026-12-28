@@ -9,7 +9,7 @@ import { pathToFileURL } from 'node:url'
 const [base,folder='.',destination]=process.argv.slice(2)
 const cwd=resolve(folder)
 const load=path=>import(pathToFileURL(resolve(base,path)).href)
-const {parseMarketIndex,marketInstallTarget}=await load('dsh-plugin-market-index/lib/index.js')
+const {parseMarketIndex,marketInstallTarget,MAX_INLINE_ICON_BYTES}=await load('dsh-plugin-market-index/lib/index.js')
 const {MarketSearch}=await load('dsh-plugin-market/lib/types/search.js')
 const git=(...args)=>execFileSync('git',args,{encoding:'utf8',cwd,windowsHide:true}).trim()
 const read=path=>readFileSync(join(cwd,path))
@@ -17,17 +17,22 @@ const json=path=>JSON.parse(read(path))
 const pkg=json('package.json')
 assert.equal(pkg.private,undefined)
 assert.equal(pkg.dsh.bundle.patch,'./cordis.patch.yml')
-assert.ok(pkg.exports['./locale/*.json'] && pkg.exports['./icon'])
+assert.ok(pkg.exports['./locale/*.json'])
+assert.equal(pkg.exports['./icon'],'./icon.png')
+const icon=read('icon.png')
+assert.equal(icon.subarray(0,8).toString('hex'),'89504e470d0a1a0a')
+assert.ok(icon.length<=Math.min(32*1024,MAX_INLINE_ICON_BYTES),'Inline PNG exceeds the DSH market limit')
 assert.equal(pkg.author,'Neil')
 const url=pkg.homepage
 const commit=git('rev-parse','v'+pkg.version+'^{commit}')
 const stamp=Number(git('show','-s','--format=%ct',commit))
-const tracked=['package.json','icon.svg','locale','index.mjs','storage.mjs','rescue.mjs','messages.mjs','decision.mjs','cordis.patch.yml','ui']
+const tracked=['package.json','icon.png','locale','index.mjs','storage.mjs','rescue.mjs','messages.mjs','decision.mjs','cordis.patch.yml','ui']
+assert.ok(icon.equals(execFileSync('git',['show',commit+':icon.png'],{cwd,windowsHide:true})),'Tagged icon differs from working copy')
 assert.equal(git('diff','--name-only',commit,'--',...tracked),'','Version tag differs from working copy')
 const i18n=key=>Object.fromEntries(['zh','en'].map(l=>[l,json('locale/'+l+'.json').meta[key]]))
 const plugin={
   name:pkg.name,title:i18n('title'),description:i18n('description'),author:pkg.author,
-  homepage:url,repository:{url},icon:'data:image/svg+xml;base64,'+read('icon.svg').toString('base64'),
+  homepage:url,repository:{url},icon:'data:image/png;base64,'+icon.toString('base64'),
   metadata:{keywords:pkg.keywords},
   versions:[{version:pkg.version,publishTimestamp:stamp,source:{type:'git',url,commit},engines:{dsh:pkg.engines.dsh}}]
 }
@@ -40,6 +45,7 @@ const out=destination?resolve(destination):join(cwd,'market/index.json')
 const file=existsSync(out)?JSON.parse(readFileSync(out)):index
 assert.deepEqual(file,index,'Index and release metadata do not match')
 const parsed=parseMarketIndex(file,url+'/raw/main/market/index.json')
+assert.equal(parsed.plugins[0].icon,plugin.icon,'Market parser did not preserve the package icon')
 const engine=new MarketSearch(parsed)
 const target=marketInstallTarget(pkg.name,parsed.plugins[0].versions[0])
 assert.equal(target.spec,'git+'+url+'.git#'+commit)

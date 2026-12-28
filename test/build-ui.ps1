@@ -12,7 +12,7 @@ $icon=Join-Path $folder 'Fatfish.ico'
 $flags=@('/nologo','/codepage:65001','/optimize+','/target:exe','/platform:anycpu',
   '/reference:System.Windows.Forms.dll','/reference:System.Drawing.dll','/reference:System.Web.Extensions.dll',
   '/resource:storage.mjs,storage.mjs','/resource:rescue.mjs,rescue.mjs','/resource:messages.mjs,messages.mjs',
-  '/resource:ui\bridge.mjs,bridge.mjs','/win32manifest:ui\app.manifest')
+  '/resource:ui\bridge.mjs,bridge.mjs','/resource:ui\mascot.png,mascot.png','/win32manifest:ui\app.manifest')
 $sources=@('ui\RescueForm.cs','ui\Engine.cs','ui\Fish.cs','ui\AssemblyInfo.cs')
 & $compiler @flags "/out:$lab" /main:Fatfish.NativeLab @sources 'test\NativeLab.cs'
 if($LASTEXITCODE -ne 0){throw 'Lab compile failed'}

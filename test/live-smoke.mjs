@@ -40,7 +40,7 @@ try {
   const config=read(manifest)
   const guardian=join(folder,'node_modules','@local/dsh-guardian')
   mkdirSync(join(guardian,'locale'),{recursive:true})
-  for(const f of ['package.json','index.mjs','decision.mjs','storage.mjs','rescue.mjs','messages.mjs','cordis.patch.yml','icon.svg','locale/en.json','locale/zh.json'])
+  for(const f of ['package.json','index.mjs','decision.mjs','storage.mjs','rescue.mjs','messages.mjs','cordis.patch.yml','icon.png','locale/en.json','locale/zh.json'])
     copyFileSync(join(src,f),join(guardian,f))
   const probe=join(folder,'node_modules','@local/live-probe')
   mkdirSync(probe,{recursive:true})

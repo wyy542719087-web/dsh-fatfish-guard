@@ -126,7 +126,7 @@ export function locate(vault) {
 async function confirm(t) {
   const lines = createInterface({ input: process.stdin, crlfDelay: Infinity })
   try {
-    console.log(t('DSH 服务关好了吗？确定只撤销上面这一步？','Is the DSH service fully stopped? Undo just this last change?'))
+    console.log(t('请先停止 DSH 服务。确认撤销最近一次变更？','Stop the DSH service first. Undo the latest change?'))
     process.stdout.write(t('输入 1 再回车确认，直接回车取消 › ','Type 1 and press Enter to undo. Press Enter alone to cancel › '))
     const { value } = await lines[Symbol.asyncIterator]().next()
     return value === '1'
@@ -146,7 +146,7 @@ async function main() {
   console.log('\n'+brand[lang]+t('  ·  DSH 紧急救援  ·  ','  ·  DSH Rescue  ·  ') + name.replace(/[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/gu, ''))
   console.log(t('本机存档 '+items.length+' 份，共 ','Local records  '+items.length+'  ·  ')+Math.ceil(bytes / 1024)+' KiB')
   const item = items[0]
-  if (!item) return console.log(t('鱼兜还是空的。目前没有存档，没有改动任何配置。','Nothing in the net yet. No restore points, no changes.'))
+  if (!item) return console.log(t('暂无存档。配置未更改。','No restore points found. Settings unchanged.'))
   console.log(t('\n最近记录 · 仅能撤销最近一步，之前的记录供核对。','\nOnly the most recent change can be undone. Older records are for reference.'))
   for (const row of items.slice(0, 5)) {
     const target = /^(?:@[\w.~-]+\/)?[\w.~-]+$/.test(row.target) && row.target.length <= 214 ? row.target : t('本地插件','Local plugin')
@@ -156,28 +156,28 @@ async function main() {
     const label = Object.hasOwn(actions, row.action) ? actions[row.action] : t('调整插件','Change plugin')
     console.log(row === item ? t('最近一步','Latest') : '      ', new Date(row.at).toLocaleString(t('zh-CN','en-US')), label, target)
   }
-  console.log(item.kind === 'patch' ? t('仅还原这套配置的插件补丁。','Only the profile patch will be restored.') :
+  console.log(item.kind === 'patch' ? t('仅还原当前配置的插件开关设置。','Only the plugin settings for this profile will be restored.') :
     t('仅还原插件包启用列表。','Only the list of enabled bundles will be restored.'))
   console.log(t('保留聊天、工作文件和插件源码。不会卸载已装的包，也不会重装依赖。',
-    'Chats, work files and plugin code stay put. Packages stay installed. Dependencies are not restored.'))
-  if (!item.ready) return console.log(t('暂时无法撤销。','Undo paused. ')+reason(item,lang))
+    'Chats, work files, plugin code and installed packages remain unchanged. Dependencies are not restored.'))
+  if (!item.ready) return console.log(t('暂时无法撤销。','Undo unavailable. ')+reason(item,lang))
   if (item.legacy) console.log(t('旧版记录只能核对目标文件。若其他配置有变化，请取消救援。',
     'Older records can only check the target file. Cancel if other settings changed.'))
   if (item.action !== 'restore' && typeof item.enabled === 'boolean')
     console.log(item.enabled ? t('撤销这次启用。','Undo enabling the plugin.') :
       t('撤销这次停用，插件可能重新运行。','Undo disabling the plugin. It may start running again.'))
-  if (item.action === 'restore') console.log(t('先等等。再次撤销会回到上次救援前的状态，可能重新引发故障。',
-    'One more undo takes you back to before the last rescue. The crash could come back too.'))
-  if (running(vault)) return console.log(t('检测到 DSH 仍在运行，请完全退出后再打开救援。','DSH is still running. Exit the service and reopen rescue.'))
-  if (process.argv.length !== 2) return console.log(t('可以撤销。当前仅查看，没有改动。','Ready to undo. Preview only. Nothing changed.'))
+  if (item.action === 'restore') console.log(t('再次撤销会恢复上次还原前的设置，可能重新引发故障。',
+    'Undoing the last restore may cause the same problem again.'))
+  if (running(vault)) return console.log(t('DSH 服务仍在运行。请完全退出后再打开救援程序。','Stop the DSH service, then reopen the rescue tool.'))
+  if (process.argv.length !== 2) return console.log(t('仅预览，配置未更改。','Preview only. Settings unchanged.'))
   if (!await confirm(t)) return console.log(t('已取消，未更改配置。','Cancelled. Nothing changed.'))
   function verifyOffline() {
     if (running(vault) || locate(vault) !== dir) throw new Error('实例状态已变化，请退出 DSH 后再试。')
   }
   verifyOffline()
   restore(dir, vault, item.id, verifyOffline)
-  console.log(t('捞回来了，已还原配置。请重新打开 DSH 试试，能否正常启动还需验证。',
-    'Got it back. Settings restored. Reopen DSH and check that it starts and your tools work.'))
+  console.log(t('已还原配置。请重新打开 DSH，检查能否正常启动。',
+    'Settings restored. Reopen DSH to check that it starts.'))
 }
 
 if (import.meta.main) {
@@ -187,7 +187,7 @@ if (import.meta.main) {
       const lang=language()
       console.error(words(lang)('救援未完成。','Rescue stopped. ')+notice(error,lang))
     } catch {
-      console.error('救援文件不完整，已停止。 / Rescue files are missing or damaged. Stopping here.')
+      console.error('救援文件不完整，已停止。 / Rescue stopped because required files are missing or damaged.')
     }
     process.exitCode = 1
   })

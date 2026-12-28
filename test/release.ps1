@@ -13,10 +13,15 @@ if ($archive -notmatch '^Fatfish-Guard-\d+\.\d+\.\d+-Windows$') { throw 'Invalid
 $folder = Join-Path $dest $archive
 $zip = $folder + '.zip'
 if ((Test-Path -LiteralPath $folder) -or (Test-Path -LiteralPath $zip)) { throw 'This release already exists. Keep it intact.' }
-$bootstrap = @('LICENSE','package.json','icon.svg','README.md','README.zh-CN.md','cordis.patch.yml',
+$bootstrap = @('LICENSE','package.json','icon.png','README.md','README.zh-CN.md','cordis.patch.yml',
   'locale/en.json','locale/zh.json','index.mjs','storage.mjs','rescue.mjs','decision.mjs','messages.mjs',
   'docs/images/rescue-en.png','docs/images/rescue-zh.png')
 if (Compare-Object -CaseSensitive $bootstrap @($package.files.path)) { throw 'Unexpected npm payload' }
+$iconBytes = [IO.File]::ReadAllBytes((Join-Path $project 'icon.png'))
+if ($iconBytes.Length -gt 32KB -or $iconBytes.Length -lt 24 -or
+    [BitConverter]::ToString($iconBytes,0,8) -cne '89-50-4E-47-0D-0A-1A-0A') {
+  throw 'The DSH market icon must be a PNG no larger than 32 KiB'
+}
 & (Join-Path $PSScriptRoot 'build-ui.ps1') -Verify
 $gui = Join-Path $project 'dist\windows-build\Fatfish Guard.exe'
 if ([Diagnostics.FileVersionInfo]::GetVersionInfo($gui).FileVersion -ne ($package.version + '.0')) {

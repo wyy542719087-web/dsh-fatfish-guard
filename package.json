@@ -1,6 +1,6 @@
 {
   "name": "@local/dsh-guardian",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Fatfish Guard · 肥鱼魔王护 | DeepSeek Harness (DSH) plugin for activation snapshots, risk confirmation and offline rollback on Windows. 创造模式插件启停存档、风险二次确认与离线救援。",
   "license": "MIT",
   "type": "module",
@@ -16,7 +16,7 @@
   "exports": {
     ".": "./index.mjs",
     "./locale/*.json": "./locale/*.json",
-    "./icon": "./icon.svg"
+    "./icon": "./icon.png"
   },
   "files": [
     "index.mjs",
@@ -24,7 +24,7 @@
     "storage.mjs",
     "rescue.mjs",
     "locale/*.json",
-    "icon.svg",
+    "icon.png",
     "cordis.patch.yml",
     "messages.mjs",
     "README.zh-CN.md",

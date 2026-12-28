@@ -16,7 +16,7 @@ namespace Fatfish {
     internal readonly ActionButton Primary=new ActionButton(), Secondary=new ActionButton(), Language=new ActionButton();
     internal readonly ComboBox Profiles=new ComboBox();
     internal readonly Label Brand=new Label(), Category=new Label(), Head=new Label(), Sub=new Label(), Source=new Label(),
-      Action=new Label(), When=new Label(), Hint=new Label();
+      Hint=new Label();
     internal readonly TextBox Target=new TextBox();
     readonly ToolTip Tip=new ToolTip();
     readonly float zoom;
@@ -36,7 +36,7 @@ namespace Fatfish {
       return value;
     }
     void Place(Control control,int x,int y,int w,int h,int size,bool bold) {
-      control.SetBounds(Px(x),Px(y),Px(w),Px(h));
+      control.SetBounds(Px(x),Px(y),Px(x+w)-Px(x),Px(y+h)-Px(y));
       control.Font=Typeface(size,bold);
     }
     void LabelAt(Label l,string copy,int x,int y,int w,int h,int size,bool bold,Color fg) {
@@ -47,16 +47,16 @@ namespace Fatfish {
       Zh=zh;previewOnly=preview;
       AutoScaleMode=AutoScaleMode.None;
       using(var g=CreateGraphics())zoom=testScale>0?testScale:Math.Max(.78f,Math.Min(g.DpiX/96f,
-        Math.Min((Screen.FromControl(this).WorkingArea.Height-65)/522f,(Screen.FromControl(this).WorkingArea.Width-15)/644f)));
+        Math.Min((Screen.FromControl(this).WorkingArea.Height-65)/378f,(Screen.FromControl(this).WorkingArea.Width-15)/640f)));
       StartPosition=FormStartPosition.CenterScreen;FormBorderStyle=FormBorderStyle.FixedSingle;
       MaximizeBox=false;MinimizeBox=true;BackColor=Art.Paper;ForeColor=Art.Ink;DoubleBuffered=true;
-      ClientSize=new Size(Px(644),Px(522));KeyPreview=true;
+      ClientSize=new Size(Px(640),Px(378));KeyPreview=true;
       try {Icon=Icon.ExtractAssociatedIcon(Application.ExecutablePath);}catch{}
-      Controls.AddRange(new Control[]{Secondary,Primary,Language,Profiles,Target,Brand,Category,Head,Sub,Source,Action,When,Hint});
-      foreach(var c in new Label[]{Source,Action,When}) {c.BackColor=Color.White;c.AutoEllipsis=true;}
+      Controls.AddRange(new Control[]{Secondary,Primary,Language,Profiles,Target,Brand,Category,Head,Sub,Source,Hint});
+      Source.BackColor=Color.White;Source.AutoEllipsis=true;
       Target.BorderStyle=BorderStyle.None;Target.ReadOnly=true;Target.Multiline=true;Target.WordWrap=true;
       Target.BackColor=Color.White;Target.ForeColor=Art.Ink;Target.TabStop=true;Target.ShortcutsEnabled=true;
-      Primary.Primary=true;
+      Primary.Primary=true;Language.Plain=true;
       foreach(var c in new ActionButton[]{Primary,Secondary,Language})c.ScaleFactor=zoom;
       Profiles.DropDownStyle=ComboBoxStyle.DropDownList;Profiles.DropDownWidth=Px(470);
       Profiles.SelectedIndexChanged+=(s,e)=>{
@@ -144,119 +144,143 @@ namespace Fatfish {
     }
     protected override void OnPaint(PaintEventArgs e) {
       base.OnPaint(e);
-      var g=e.Graphics;g.SmoothingMode=SmoothingMode.AntiAlias;g.ScaleTransform(zoom,zoom);
-      Art.Fish(g,32,24,52,true);
-      Art.Box(g,Color.White,Art.Rule,32,202,580,166,16);
-      using(var fill=new SolidBrush(Confirming?Art.C("FFF0DC"):Art.Mint))g.FillEllipse(fill,471,226,114,114);
-      Art.Fish(g,472,228,112,false);
-      using(var dot=new SolidBrush(Confirming?Art.Coral:Art.Sea)){
-        g.FillEllipse(dot,463,243,6,6);g.FillEllipse(dot,572,317,8,8);g.FillEllipse(dot,584,307,4,4);
+      var g=e.Graphics;
+      using(var rule=new Pen(Art.Rule)){
+        g.DrawLine(rule,0,Px(57),ClientSize.Width,Px(57));
+        g.DrawLine(rule,0,Px(299),ClientSize.Width,Px(299));
+        g.DrawLine(rule,Category.Left-Px(12),Px(20),Category.Left-Px(12),Px(38));
       }
+      Art.DrawMascot(g,new Rectangle(Px(407),Px(77),Px(204),Px(204)));
     }
 
     internal void Render() {
       SuspendLayout();
       string state=Data.state;
       bool ready=state=="ready", done=state=="done", reverse=Data.action=="restore";
-      bool multiple=Folders.Length>1 && !Demo;
-      string profile=Data.profile??(Folder==null?"":Folder);
-      string title=T("正在找你的上一步","Looking for your last change");
-      string sub=T("只看这台电脑上的护航记录。","Checking this computer for restore points.");
-      string action=T("本机救援","Local rescue"), target=Data.target??"DeepSeek Harness";
-      string time=T("不联网，也不调用模型","No network or model calls");
-      string tip=T("聊天、项目文件和插件源码都留在原处。","Your chats, work files and plugin code stay put.");
-      string primary=T("重新检查","Check again"), secondary=T("关闭","Close");
+      bool review=Confirming && ready, multiple=Folders.Length>1 && !Demo;
+      bool patch=Data.kind=="patch", disabled=Data.enabled==false;
+      string profile=Data.profile??"";
+      string time="";
       if(Data.at!=null){
         DateTime instant;
         if(DateTime.TryParse(Data.at,CultureInfo.InvariantCulture,DateTimeStyles.RoundtripKind,out instant))
-          time=instant.ToLocalTime().ToString("yyyy-MM-dd   HH:mm:ss",CultureInfo.InvariantCulture);
+          time=instant.ToLocalTime().ToString("yyyy-MM-dd  HH:mm:ss",CultureInfo.InvariantCulture);
       }
-      if(Data.action!=null){
-        action=reverse?T("最近一步  /  已恢复配置","Last step  /  Restored settings"):
-          Data.action=="install_bundle"?T("最近一步  /  安装并启用","Last step  /  Installed and enabled"):
-          Data.enabled==false?T("最近一步  /  停用插件","Last step  /  Disabled"):
-          T("最近一步  /  启用插件","Last step  /  Enabled");
-      }
+      if(multiple && Folder!=null && Folder.Length>=6)profile=Folder.Substring(Folder.Length-6)+"  ·  "+profile;
+      string operation=reverse?T("还原设置","Restored settings"):
+        Data.action=="install_bundle"?T("安装并启用","Installed and enabled"):
+        disabled?T("停用","Disabled"):T("启用","Enabled");
+      string heading=T("本机记录","Local history"), title=T("正在读取记录…","Checking history…");
+      string sub=T("正在查找最近一次插件变更。","Looking for the latest plugin change.");
+      string tip="",primary=T("重新检查","Check again"),secondary=T("关闭","Close");
+      string target=Data.target??"";
+      bool warning=false;
       if(ready) {
-        title=reverse?T("上一次已经救援过了","You already ran rescue"):T("这一步，还能撤销","You can undo this one");
-        sub=reverse?T("再撤销一次会回到救援前，可能让 DSH 再次打不开。","Another undo returns to the state before rescue. DSH could stop opening again."):
-          Data.enabled==false?T("你上次停用了这个插件。撤销后，它可能会重新运行。","You disabled this plugin. Undoing that change may start it again."):
-          T("如果装完它 DSH 就打不开了，可以试试撤销这次启用。","If DSH stopped opening right after this change, try undoing it.");
-        primary=T("看看怎么撤销","Review undo");secondary=Demo?T("退出演练","End demo"):T("重新检查","Refresh");
-        tip=Data.kind=="patch"?T("只还原这套配置的插件补丁。聊天、项目文件和插件源码都不动。","Only the plugin patch changes. Your chats, work files and code stay put."):
-          T("只还原插件包的启用列表。不会卸载插件，也不会动聊天和项目文件。","Only the activation list changes. Installed bundles, chats and work files stay put.");
-        if(Confirming) {
-          title=reverse?T("确定回到救援之前？","Go back to before rescue?"):T("就撤销这一步？","Undo just this change?");
-          sub=T("请先完全退出 DSH 服务。只关浏览器还不够。","Stop the DSH service first. Closing the browser alone is not enough.");
-          primary=T("已退出 DSH，确认撤销","DSH is stopped. Undo");secondary=T("先不动","Go back");
-          if(reverse)tip=T("注意，撤销上次救援可能让故障重现。","Careful. Undoing the last rescue could bring back the crash.");
-          if(Data.legacy)sub=T("旧版记录只能核对目标文件。请先停止 DSH，其他配置变过就取消。","Older records check one file only. Stop DSH and cancel if other settings have changed.");
+        heading=review?T("确认撤销","Confirm undo"):T("最近操作  ·  ","Last change  ·  ")+operation;
+        title=target;
+        sub=reverse?T("撤销上次还原后，DSH 可能再次无法启动。","Undoing the last restore could prevent DSH from starting again."):
+          patch?(disabled?T("将恢复之前的插件开关设置。插件可能会重新运行。","Restoring the previous setting may start this plugin again."):
+            T("将恢复此插件启用前的开关设置。","The plugin switch will return to its previous setting.")):
+          disabled?T("撤销后会重新启用这个插件包。下次启动 DSH 时，它可能会运行。","Undo will enable this bundle again. It may run the next time DSH starts."):
+          T("撤销后会停用这个插件包，保留已安装的文件。","The bundle will stay installed but disabled.");
+        tip=T("聊天和项目文件不受影响。","Chats and project files stay unchanged.");
+        primary=T("查看撤销详情","Review undo");secondary=Demo?T("退出演练","End demo"):T("刷新","Refresh");
+        warning=reverse;
+        if(review) {
+          heading=reverse?T("撤销上次还原？","Undo the last restore?"):
+            patch?T("还原这个插件的设置？","Restore this plugin setting?"):
+            disabled?T("重新启用这个插件包？","Enable this bundle again?"):
+            T("停用这个插件包？","Disable this bundle?");
+          primary=T("确认撤销","Confirm undo");secondary=T("取消","Cancel");
+          tip=T("请先停止 DSH 服务。只关闭网页还不够。","Stop the DSH service first. Closing the tab is not enough.");
+          if(Data.legacy)tip=T("旧记录只能核对一个文件。先停止 DSH，其他设置有变动请取消。","Stop DSH. Old records check one file only. Cancel if other settings changed.");
         }
       }else if(state=="empty") {
-        title=T("鱼兜还是空的","Nothing in the net yet");
-        sub=T("启用后，Agent 用插件管理工具改开关时，我会先帮你存一手。","Once active, I save switches your agent changes with the DSH plugin manager.");
-        action=T("上手试试看","Try a practice run");
-        target=T("先练一次，不动真文件","Take a test swim");
-        time=T("约 10 秒  /  随时能退出","About 10 seconds  /  No files touched");
-        primary=T("演练一次","Try a demo");secondary=T("重新检查","Refresh");
-        tip=T("刚装好？重启 DSH 后，问问 Agent「肥鱼魔王护准备好了吗？」","Just installed? Restart DSH and ask your agent “Is Fatfish Guard ready?”");
+        title=T("暂无可撤销的记录","No changes to undo");
+        sub=T("启用护航后，Agent 通过插件管理工具启用或停用插件时会自动存档。","Once enabled, Fatfish Guard records plugin switches made through the agent’s plugin manager.");
+        primary=T("演练一次","Try a demo");secondary=T("刷新","Refresh");
+        tip=T("演练使用示例记录，不会更改 DSH 设置。","The demo uses sample data and leaves your settings unchanged.");
       }else if(state=="choose"){
-        title=T("这次要救哪一个？","Which profile needs help?");
-        sub=T("在右上角选出打不开的那套 DSH，再核对插件名和时间。每套 DSH 单独存档。","Pick a profile at the top right, then check the plugin and time. Each profile has its own history.");
-        action=T("等你选好 DSH","Choose a profile above");
-        target=T("还没选，先不动","No changes yet");
+        heading=T("本机配置","Local profiles");
+        title=T("选择 DSH 配置","Choose a DSH profile");
+        sub=T("在窗口上方选择需要还原的配置。每套配置都有独立的变更记录。","Select a profile at the top of the window. Each profile has its own history.");
+        tip=T("选好后，请核对插件名和操作时间。","Check the plugin name and time before you undo.");
+        primary=T("刷新列表","Refresh list");
       }else if(state=="busy") {
-        title=T("DSH 还在跑，先等等","DSH is still running");
-        sub=T("只关网页还不够。请在启动器里停止这套 DSH，或关闭启动它的服务窗口，再回来检查。","Use Stop in the DSH launcher or close its server window, then check again. Closing a browser tab alone is not enough.");
-        primary=T("退出后重新检查","Check after exit");
+        heading=T("暂时无法撤销","Undo unavailable");
+        title=T("DSH 正在运行","DSH is running");
+        sub=T("请在启动器里停止 DSH，或关闭启动它的服务窗口，然后重新检查。","Stop DSH from the launcher or close its server window, then check again.");
+        tip=T("只关闭浏览器标签页不会停止服务。","Closing the browser tab does not stop the service.");
       }else if(state=="node") {
-        title=T("没找到 Node.js","I cannot find Node.js");
-        sub=T("请恢复 DSH 自带的 Node.js，或在这台电脑上安装 Node.js 24.2 以上版本。","Restore the Node.js runtime that came with DSH, or install Node.js 24.2 or later on this PC.");
-      }else if(state=="blocked"||state=="error"||state=="unknown"){
-        title=state=="unknown"?T("还不能确认恢复结果","I could not verify the result"):T("这次先不动","Let’s leave it alone");
-        sub=Data.reason??T("请检查救援目录和配置是否还在，再检查一次。","Check that the rescue folder and profile still exist, then try again.");
-        tip=T("先保留现在的文件。如果后来改过配置，别用旧存档覆盖它。","Keep the files as they are. Avoid overwriting newer edits with an older copy.");
+        heading=T("运行环境","Runtime");
+        title=T("找不到 Node.js","Node.js not found");
+        sub=T("请恢复 DSH 自带的 Node.js，或安装 Node.js 24.2 或更高版本。","Restore the Node.js runtime included with DSH or install Node.js 24.2 or later.");
+      }else if(state=="blocked" || state=="error" || state=="unknown"){
+        heading=T("离线救援","Offline recovery");
+        title=state=="unknown"?T("还原结果未确认","Restore not verified"):
+          state=="blocked"?T("无法撤销","Undo unavailable"):T("无法读取记录","History unavailable");
+        sub=Data.reason??T("请确认本机的救援文件和 DSH 配置仍在原位置。","Check that the local recovery files and DSH profile are still in place.");
+        tip=T("请保留当前文件，避免覆盖之后的修改。","Keep the current files to protect more recent edits.");
+        warning=true;
       }else if(state=="writing"){
-        primary=T("撤销中…","Undoing…");
-        title=T("正在捞回上一步","Restoring your settings");
-        sub=T("正在复核文件，请先别启动 DSH。","Checking the files one more time. Keep DSH closed for now.");
+        heading=T("离线救援","Offline recovery");
+        title=T("正在还原插件设置…","Restoring settings…");
+        sub=T("完成前请勿启动 DSH 或关闭此窗口。","Keep this window open and DSH closed until the restore is complete.");
+        primary=T("正在还原…","Restoring…");
       }else if(done){
-        title=T("捞回来了","Settings restored");
-        sub=T("再打开 DSH 试试吧。配置已经还原，是否能正常启动还要你确认。","Reopen DSH and try it out. The settings are back, but I cannot verify startup here.");
-        action=T("刚刚撤销的改动","Change just undone");
-        primary=T("完成","Done");secondary=T("查看最新记录","Check history");
+        heading=T("撤销完成","Undo complete");
+        title=T("已还原插件设置","Plugin settings restored");
+        sub=T("请重新打开 DSH，检查能否正常启动。","Reopen DSH to check that it starts correctly.");
+        primary=T("完成","Done");secondary=T("刷新记录","Refresh");
       }
       if(Demo) {
-        tip=T("演练模式  /  这里用的是模拟记录，不读写你的 DSH 配置。","Practice mode  /  This sample never reads or writes your DSH settings.");
-        if(Confirming){sub=T("真救援前先退出 DSH 服务。这次是演练，直接点下面的按钮就行。","For a real rescue, stop DSH first. This is a demo, so go ahead and try it.");primary=T("模拟撤销","Simulate undo");}
-        if(done){title=T("演练完成，真文件没动","Demo complete");sub=T("下次遇到插件问题，就按刚才的步骤来。","That was a practice run. Your real files are untouched.");primary=T("结束演练","Finish demo");}
+        profile=T("示例配置","Sample profile");
+        tip=T("演练模式，不会更改真实配置。","Demo only. Your DSH settings will stay unchanged.");
+        if(review)primary=T("模拟撤销","Simulate undo");
+        if(done){
+          heading=T("演练模式","Demo");
+          title=T("演练完成","Demo complete");
+          sub=T("已模拟撤销插件变更。实际操作前请先停止 DSH 服务。","Undo simulated. Stop the DSH service before a real restore.");
+          primary=T("结束演练","Finish demo");
+        }
       }
       Text=T("肥鱼魔王护  ·  DSH 离线救援","Fatfish Guard  ·  DSH Rescue");
-      LabelAt(Brand,T("肥鱼魔王护","Fatfish Guard"),98,20,227,33,20,true,Art.Ink);
-      LabelAt(Category,Demo?T("演练模式","Practice mode"):T("DeepSeek Harness  /  离线救援","DeepSeek Harness  /  Offline rescue"),99,52,230,24,13,false,Art.Muted);
+      string brand=T("肥鱼魔王护","Fatfish Guard");
+      int width=Zh?107:130;
+      LabelAt(Brand,brand,25,12,width,32,17,true,Art.Ink);
+      LabelAt(Category,Demo?T("演练模式","Demo"):T("DSH 离线救援","DSH Rescue"),25+width+18,14,130,30,14,false,Demo?Art.Accent:Art.Muted);
       Profiles.Visible=multiple;
       Profiles.Enabled=multiple && !Busy && !Confirming;
-      if(multiple){Place(Profiles,332,30,166,32,14,false);Profiles.AccessibleName=T("选择 DSH","Choose a DSH profile");}
-      Language.Text=T("English","中文");Place(Language,516,26,96,38,14,false);Language.Enabled=!Busy;
-      LabelAt(Head,title,32,94,584,51,Zh?30:29,true,Art.Ink);
-      LabelAt(Sub,sub,33,144,578,49,16,false,Art.Muted);
-      if(multiple && Folder!=null && Folder.Length>=6)profile=Folder.Substring(Folder.Length-6)+"   ·   "+profile;
-      LabelAt(Source,Demo?T("演练用的 DSH  /  Web","Sample profile  /  Web"):String.IsNullOrEmpty(profile)?T("这台电脑","This computer"):profile,55,213,390,26,13,false,Art.Muted);
-      LabelAt(Action,action,55,242,394,26,15,true,Art.Sea);
-      bool longer=TextRenderer.MeasureText(target,Typeface(20,true)).Width>Px(386);
-      Target.Text=target;
-      Target.ScrollBars=longer?ScrollBars.Vertical:ScrollBars.None;
-      Target.AccessibleName=T("插件或记录","Plugin or record");
-      Place(Target,56,273,392,longer?43:52,longer?15:20,true);
-      Target.SelectionStart=0;Target.SelectionLength=0;Target.ScrollToCaret();Tip.SetToolTip(Target,target);
-      LabelAt(When,time,55,325,405,26,14,false,Art.Muted);
-      LabelAt(Hint,tip,33,377,579,53,14,false,Confirming&&reverse?Art.C("A73223"):Art.Muted);
-      Primary.Text=primary;Secondary.Text=secondary;Primary.Warn=Confirming&&reverse;
+      if(multiple){Place(Profiles,318,15,198,30,14,false);Profiles.AccessibleName=T("选择 DSH 配置","Choose a DSH profile");}
+      Language.Text=T("English","中文");Place(Language,534,12,82,33,14,false);Language.Enabled=!Busy;
+
+      // The action and affected plug-in remain in the same place during review.
+      LabelAt(Head,heading,26,81,368,26,15,true,warning?Art.Danger:Art.Accent);
+      int size=ready?28:24;
+      while(size>19 && TextRenderer.MeasureText(title,Typeface(size,true)).Width>Px(356))size--;
+      bool wrap=TextRenderer.MeasureText(title,Typeface(size,true)).Width>Px(356);
+      Target.Text=title;
+      Target.ScrollBars=wrap?ScrollBars.Vertical:ScrollBars.None;
+      Target.AccessibleName=ready?T("插件名","Plugin name"):T("状态","Status");
+      Place(Target,29,111,361,wrap?44:39,wrap?15:size,true);
+      Target.SelectionStart=0;Target.SelectionLength=0;Target.ScrollToCaret();Tip.SetToolTip(Target,title);
+      bool hasTime=time.Length>0;
+      string info=ready?profile:(target.Length>0?target:profile);
+      bool meta=hasTime||info.Length>0;
+      Source.Visible=meta;
+      if(meta)LabelAt(Source,time+(hasTime&&info.Length>0?"   ·   ":"")+info,26,wrap?160:154,367,24,13,false,Art.Muted);
+      else {Source.Text="";Source.SetBounds(0,0,0,0);}
+      int top=meta?(wrap?193:190):157;
+      LabelAt(Sub,sub,26,top,369,258-top,16,false,Art.Ink);
+      Sub.TextAlign=ContentAlignment.TopLeft;
+      LabelAt(Hint,tip,26,258,370,39,13,false,review&&!Demo?Art.Danger:Art.Muted);
+      Primary.Text=primary;Secondary.Text=secondary;Primary.Warn=review&&reverse;
       Primary.Enabled=Secondary.Enabled=!Busy;
       Primary.Visible=true;Secondary.Visible=!(Demo&&done);
-      // A double click on Review must never also press Undo.
-      Place(Secondary,Confirming?448:32,449,164,48,16,false);
-      Place(Primary,Confirming?32:365,449,247,48,16,true);
+      // Reposition the destructive action so the second half of a double
+      // click on Review can never authorize a write.
+      Place(Secondary,Confirming?484:27,315,128,39,15,false);
+      Place(Primary,Confirming?27:442,315,171,39,15,true);
       ResumeLayout(false);Invalidate(true);
     }
   }

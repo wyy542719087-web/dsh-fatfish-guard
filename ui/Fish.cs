@@ -7,8 +7,8 @@ using System.Windows.Forms;
 
 namespace Fatfish {
   internal static class Art {
-    internal static readonly Color Ink=C("103341"), Sea=C("007464"), Coral=C("EB633F"), Paper=C("F5F8F6"),
-        Muted=C("44626A"), Rule=C("D5E3DF"), Mint=C("D6F2E9"), Gold=C("FFCC54");
+    internal static readonly Color Ink=C("191C2C"), Accent=C("384BC0"), Paper=Color.White,
+        Muted=C("555C70"), Rule=C("E1E4ED"), Hover=C("F0F3FF"), Danger=C("AB351D");
     internal static Color C(string hex) {return ColorTranslator.FromHtml("#"+hex);}
     static GraphicsPath Round(float x,float y,float w,float h,float r) {
       var path=new GraphicsPath();
@@ -26,37 +26,28 @@ namespace Fatfish {
         g.DrawPath(pen,path);
       }
     }
-    static void Shape(Graphics g,Color fill,Point[] pts,Pen pen) {
-      using(var brush=new SolidBrush(fill))g.FillPolygon(brush,pts);
-      g.DrawPolygon(pen,pts);
+    static readonly Bitmap Portrait=LoadPortrait();
+    static Bitmap LoadPortrait(){
+      using(var stream=typeof(Art).Assembly.GetManifestResourceStream("mascot.png"))
+      using(var decoded=new Bitmap(stream))return new Bitmap(decoded);
     }
-    // The tiny fish king is drawn locally at the native display resolution.
-    internal static void Fish(Graphics g,float x,float y,float size,bool tile) {
-      var save=g.Save();g.TranslateTransform(x,y);g.ScaleTransform(size/128f,size/128f);
-      g.SmoothingMode=SmoothingMode.AntiAlias;
-      if(tile)Box(g,Ink,Ink,1,1,126,126,31);
-      using(var edge=new Pen(Ink,4f))
-      using(var belly=new SolidBrush(C("FFE1A0")))
-      using(var skin=new SolidBrush(C("FF865C")))
-      using(var dark=new SolidBrush(Ink)) {
-        edge.LineJoin=LineJoin.Round;edge.StartCap=LineCap.Round;edge.EndCap=LineCap.Round;
-        Shape(g,Coral,new[]{new Point(39,76),new Point(9,55),new Point(13,78),new Point(8,99)},edge);
-        Shape(g,Gold,new[]{new Point(52,45),new Point(43,21),new Point(61,28),new Point(70,10),new Point(80,27),new Point(99,18),new Point(92,45)},edge);
-        g.FillEllipse(skin,25,36,91,76);
-        using(var mask=new GraphicsPath()) {
-          mask.AddEllipse(25,36,91,76);
-          var clip=g.Save();g.SetClip(mask);
-          g.FillEllipse(belly,44,82,89,49);
-          g.Restore(clip);
+
+    // The full illustration belongs in the window. For the small taskbar
+    // and DSH icons, frame the face instead of shrinking the entire figure.
+    internal static void DrawMascot(Graphics g,Rectangle dest,bool head=false) {
+      var save=g.Save();
+      g.InterpolationMode=InterpolationMode.HighQualityBicubic;
+      g.PixelOffsetMode=PixelOffsetMode.HighQuality;
+      g.CompositingQuality=CompositingQuality.HighQuality;
+      if(head){
+        using(var circle=new GraphicsPath()){
+          circle.AddEllipse(dest);
+          g.SetClip(circle,CombineMode.Intersect);
+          g.FillRectangle(Brushes.AliceBlue,dest);
+          g.DrawImage(Portrait,dest,65,1,244,244,GraphicsUnit.Pixel);
         }
-        g.DrawEllipse(edge,25,36,91,76);
-        g.FillEllipse(dark,69,58,8,11);g.FillEllipse(dark,95,58,8,11);
-        g.DrawArc(edge,81,68,11,8,10,160);
-        g.DrawLine(edge,65,49,76,52);g.DrawLine(edge,96,52,105,48);
-        Shape(g,Coral,new[]{new Point(58,78),new Point(40,73),new Point(42,88)},edge);
-        using(var blush=new SolidBrush(C("E6593F"))){
-          g.FillEllipse(blush,61,72,11,6);g.FillEllipse(blush,102,72,9,6);
-        }
+      } else {
+        g.DrawImage(Portrait,dest,0,0,Portrait.Width,Portrait.Height,GraphicsUnit.Pixel);
       }
       g.Restore(save);
     }
@@ -67,7 +58,7 @@ namespace Fatfish {
         using(var bmp=new Bitmap(sizes[i],sizes[i]))
         using(var g=Graphics.FromImage(bmp))
         using(var stream=new MemoryStream()){
-          Fish(g,0,0,sizes[i],true);
+          DrawMascot(g,new Rectangle(0,0,sizes[i],sizes[i]),true);
           bmp.Save(stream,ImageFormat.Png);images[i]=stream.ToArray();
         }
       }
@@ -85,7 +76,7 @@ namespace Fatfish {
   }
 
   internal class ActionButton : Button {
-    internal bool Primary,Warn;
+    internal bool Primary,Warn,Plain;
     internal float ScaleFactor=1;
     bool hover;
     internal ActionButton() {
@@ -97,11 +88,11 @@ namespace Fatfish {
     protected override void OnMouseLeave(EventArgs e){hover=false;Invalidate();base.OnMouseLeave(e);}
     protected override void OnPaint(PaintEventArgs e){
       var g=e.Graphics;g.SmoothingMode=SmoothingMode.AntiAlias;g.Clear(Parent.BackColor);
-      Color b=Primary?(Warn?Art.C("AA3624"):Art.Sea):Color.White;
-      if(hover && Enabled)b=Primary?ControlPaint.Dark(b,.1f):Art.Mint;
-      if(!Enabled)b=Art.C("E6EEEB");
-      Art.Box(g,b,Primary?b:Art.Rule,1,1,Width-3,Height-3,10*ScaleFactor);
-      TextRenderer.DrawText(g,Text,Font,ClientRectangle,!Enabled?Art.Muted:Primary?Color.White:Art.Ink,
+      Color b=Primary?(Warn?Art.Danger:Art.Accent):Color.White;
+      if(hover && Enabled)b=Primary?ControlPaint.Dark(b,.1f):Art.Hover;
+      if(!Enabled)b=Art.C("E8EBF4");
+      if(!Plain || hover) Art.Box(g,b,Primary||Plain?b:Art.C("C3C8D7"),1,1,Width-3,Height-3,6*ScaleFactor);
+      TextRenderer.DrawText(g,Text,Font,ClientRectangle,!Enabled?Art.Muted:Primary?Color.White:Plain?Art.Accent:Art.Ink,
         TextFormatFlags.HorizontalCenter|TextFormatFlags.VerticalCenter|TextFormatFlags.NoPrefix);
       if(Focused&&ShowFocusCues) ControlPaint.DrawFocusRectangle(g,Rectangle.Inflate(ClientRectangle,-6,-6));
     }
