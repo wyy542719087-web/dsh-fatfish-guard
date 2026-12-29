@@ -1,59 +1,50 @@
-肥鱼魔王护 / Fatfish Guard 0.2.2                               Neil · MIT
-Windows 11 · DSH Web 0.3.0-rc.4 / 0.3.0-rc.5 / 0.4.0-rc.1 / 0.4.0-rc.2
+肥鱼魔王护 v0.2.2
+Windows · DeepSeek Harness Web
 
-DSH 无法启动时
+DSH 无法启动
 
-    1. 在启动器里停止 DSH 服务，或关闭对应的服务窗口。只关网页可能不够。
-    2. 双击「DSH 打不开？点我」。如有多套 DSH，在窗口上方选择对应的配置。
-    3. 核对插件名和时间，点「查看撤销详情」。点「取消」可保留当前设置。
-    4. 点「确认撤销」。看到「已还原插件设置」后，重新打开 DSH。
+1. 在启动器中停止 DSH，或关闭运行 DSH 的窗口。只关网页不会停止服务。
+2. 双击同目录下的「DSH 打不开？点我」。若有多套配置，选择要恢复的配置。
+3. 核对插件名和操作时间，点「查看撤销详情」→「确认撤销」。
+4. 看到「已还原插件设置」后重新启动 DSH。
 
-只能撤销最近一次受支持的开关变更。如果上次操作是还原，继续撤销可能让故障重现。
+仅能撤销安装并启用肥鱼后，Agent 通过插件管理工具改动的最后一个开关。
+再次撤销会恢复上次撤销前的设置，可能导致 DSH 再次无法启动。
 
 首次安装
 
-    1. 完整解压并保留这个文件夹。打开里面的 plugin 文件夹。
-    2. 点击资源管理器地址栏，复制完整路径。
-    3. 在 DSH 里选「插件 → 添加插件 → 安装第三方插件」，粘贴路径。
-    4. 安装并启用，按提示重启。把这句话发给 DSH，核对版本为 v0.2.2。
+1. 完整解压并保留本目录。打开 plugin 文件夹，复制资源管理器地址栏中的路径。
+2. 在 DSH 打开「插件 → 添加插件 → 安装第三方插件」，粘贴路径，安装并启用。
+3. 按提示重启，在对话里输入「调用 guardian_status，查看肥鱼魔王护的版本」。
+   返回 v0.2.2 表示已加载。没有存档时，可以打开救援程序，点「演练一次」。
 
-    请调用 guardian_status，告诉我肥鱼魔王护的版本、存档数和最近一步能不能撤销。只查看，不要改设置。
+更新前如需撤销，请先完成恢复，再卸载旧版并从新目录安装。
+请保留 DSH 使用的 Node.js。救援程序未签名，Windows 可能提示未知发布者。
+安装、权限和常见问题见 plugin/README.zh-CN.md。
 
-升级前，如需救援请先撤销。卸载或重装可能让旧记录无法再撤销。
-在「插件 → 已安装」里卸载旧版，按提示重启。新版解压到新文件夹再安装。
 
-启用后才开始记录 Agent 经插件管理工具改动的开关。没有存档时可点「演练一次」。
-演练不会修改真实配置。中英文入口功能相同，可在窗口内切换语言。
-救援不会撤回安装、卸载、版本变更、脚本授权或文件迁移。请保留 DSH 使用的 Node.js。
-救援程序未签名，请核对发布来源和校验值。详情见 plugin/README.zh-CN.md。
-
+Fatfish Guard v0.2.2
+Windows · DeepSeek Harness Web
 
 If DSH won't start
 
-    1. Stop DSH in the launcher or close its server window. Closing the browser tab may leave it running.
-    2. Double-click “DSH won’t open – Click me”. If needed, select a profile at the top of the window.
-    3. Check the plugin and time. Choose “Review undo”. Select “Cancel” to keep your settings.
-    4. Choose “Confirm undo”. When you see “Plugin settings restored”, reopen DSH.
+1. Stop DSH in the launcher or close its server window. Closing the browser tab leaves the service running.
+2. Open “DSH won’t open – Click me” in this folder. Select the affected profile if you have more than one.
+3. Check the plugin and time. Choose “Review undo”, then “Confirm undo”.
+4. When you see “Plugin settings restored”, start DSH again.
 
-Only the latest supported switch can be undone. Undoing a restore can bring back the original problem.
+Only the last switch changed by the agent’s plugin manager after you enabled Fatfish Guard can be undone.
+A second undo reverses the first and may bring back the problem.
 
 Install
 
-    1. Extract the entire archive to a folder you will keep. Open its plugin folder.
-    2. Click the File Explorer address bar and copy the full path.
-    3. In DSH, choose Plugins → Add plugin → Install a third-party plugin. Paste the path.
-    4. Install, enable and restart as prompted. Send this to DSH and check for v0.2.2.
+1. Extract all files and keep the folder in place. Open plugin and copy its path from the File Explorer address bar.
+2. In DSH, choose Plugins → Add plugin → Install a third-party plugin. Paste the path, install and enable.
+3. Restart as prompted. Ask DSH to run guardian_status in English. Check for v0.2.2 in the reply.
+   With an empty history you can open the rescue app and choose “Try a demo”.
 
-    Run guardian_status in English. Tell me the Fatfish Guard version, how many records
-    I have and whether I can undo the latest change. Leave my settings alone.
+Complete any recovery before updating. Uninstall the old version and install from a new folder.
+Keep the Node.js runtime used by DSH. The app is unsigned. Windows may display an unknown publisher warning.
+See plugin/README.md for installation, permissions and troubleshooting.
 
-Recover first if needed. Uninstalling or reinstalling may prevent undoing earlier changes.
-To update, uninstall the old version under Plugins → Installed. Restart as prompted.
-Extract the new ZIP to a separate folder and follow the installation steps.
-
-Recording starts when you enable Fatfish Guard and covers switches changed by the agent's plugin manager.
-With no records, choose “Try a demo” to practice without changing settings.
-Both launchers open the same app. Switch languages in the window.
-Recovery cannot reverse installation, removal, version changes, script permissions or file migrations.
-Keep the Node.js runtime used by DSH. The app is unsigned. Verify the source and checksum.
-See plugin/README.md for details.
+Neil · MIT

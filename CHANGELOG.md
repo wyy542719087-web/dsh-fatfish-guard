@@ -1,37 +1,43 @@
-# Fatfish Guard · 肥鱼魔王护
+# 更新记录 · Changelog
 
-## 0.2.2
+## 0.2.2 · 2026-12-29
 
-- 支持 DSH Web 0.4.0-rc.1 和 0.4.0-rc.2，保留对 0.3.0-rc.4 和 0.3.0-rc.5 的支持。
-- `guardian_status` 显示当前加载的版本，方便安装或升级后核对。
-- 修复窗口关闭时可能触发的后台刷新异常。读取中关闭会先清理临时文件，撤销中关闭会等结果显示后再由你关闭。
-- 补充升级、卸载和自定义索引说明。增加卸载后旧记录拒绝覆盖、换目录重装和版本检查测试。
+[GitHub Release](https://github.com/wyy542719087-web/dsh-fatfish-guard/releases/tag/v0.2.2)
 
-- Added support for DSH Web 0.4.0-rc.1 and 0.4.0-rc.2. Retested 0.3.0-rc.4 and 0.3.0-rc.5.
-- `guardian_status` now reports the loaded version so you can check an install or update.
-- Fixed a window update race during shutdown. Closing during a read waits for cleanup. During undo, the window stays open to show the result.
-- Added update, removal and index instructions. Added tests for version checks, reinstalling from a different folder and rejecting stale records after uninstall.
+- 适配 DSH Web 0.4.0-rc.1、0.4.0-rc.2，继续支持 0.3.0-rc.4、0.3.0-rc.5。
+- `guardian_status` 现在会返回已加载的肥鱼魔王护版本。
+- 修复读取存档时关闭救援窗口偶尔会报错的问题。
+
+**English**
+
+- Added support for DSH Web 0.4.0-rc.1 and 0.4.0-rc.2. Versions 0.3.0-rc.4 and 0.3.0-rc.5 remain supported.
+- `guardian_status` now reports the loaded version of Fatfish Guard.
+- Fixed an intermittent error when a background read finished after the rescue window closed.
 
 ## 0.2.1
 
-- Windows 救援窗口、程序图标和 DSH 插件图标统一使用鲸鱼娘形象。
-- 简化中英文救援窗口和安装说明，明确显示插件、变更时间和撤销影响。
-- 更新「查看撤销详情」和「确认撤销」的按钮文字。还原插件设置后，需重新打开 DSH 验证启动情况。
+- 更新救援窗口、Windows 程序图标和 DSH 插件图标，统一使用鲸鱼娘插画。
+- 撤销前显示插件名、操作时间和还原后的启用状态。
 
-- Added a whale-girl illustration and matching Windows and DSH icons.
-- Simplified the rescue window and setup guide in both languages. The window shows the plugin, time and effect of undo.
-- Clarified the **Review undo** and **Confirm undo** steps. After restoring settings, reopen DSH to check that it starts.
+**English**
+
+- Updated the rescue window and both app icons with the whale-girl illustration.
+- The undo preview now shows the plugin name, timestamp and resulting state.
 
 ## 0.2.0
 
-- 新增 Windows 离线救援窗口、演练、中英文插件详情和可选索引。兼容 0.1.0 的本机记录。
-- 加强风险确认和还原前的配置检查。安装脚本的长期授权无法通过撤销开关收回。
+- 新增 Windows 离线恢复窗口和演练模式，兼容 0.1.0 的存档。
+- 新增中英文插件详情和 DSH 自定义插件索引。
+- 增加恢复前的配置校验。确认安装脚本权限时，明确提示该权限可能持续生效。
 
-- Added the Windows rescue app, demo, bilingual plugin details and optional index. Local records from 0.1.0 remain supported.
-- Improved risk prompts and checks before recovery. Undoing a switch cannot revoke lasting script permissions.
+**English**
+
+- Added a Windows recovery app with a demo and support for 0.1.0 records.
+- Added bilingual plugin details and a custom DSH index.
+- Added checks for configuration changes before undo and a warning about persistent install script permissions.
 
 ## 0.1.0
 
-本地原型，提供启停记录、风险确认和独立撤销。
+首个本地版本，支持插件启停记录、风险确认和离线撤销。
 
-Local prototype with activation history, risk confirmation and standalone undo.
+Initial local build with activation history, confirmation prompts and offline undo.
