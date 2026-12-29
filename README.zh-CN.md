@@ -1,10 +1,10 @@
 # 肥鱼魔王护 · Fatfish Guard
 
-[English](README.md) · 简体中文　|　v0.2.1 · Windows · DeepSeek Harness Web · MIT · Neil
+[English](README.md) · 简体中文　|　v0.2.2 · Windows · DeepSeek Harness Web · MIT · Neil
 
 肥鱼魔王护是 DeepSeek Harness（DSH）创造模式的社区插件。它会记录 Agent 通过插件管理工具启用或停用插件的操作。**如果改完开关后 DSH 无法启动，可以在独立窗口离线撤销最近一次变更。** 需要提前安装并启用，无法补存过去的操作。
 
-[下载 Windows 版](https://github.com/wyy542719087-web/dsh-fatfish-guard/releases/latest) · [源码](https://github.com/wyy542719087-web/dsh-fatfish-guard)
+[下载 Windows 版](https://github.com/wyy542719087-web/dsh-fatfish-guard/releases/tag/v0.2.2) · [源码](https://github.com/wyy542719087-web/dsh-fatfish-guard) · [反馈问题](https://github.com/wyy542719087-web/dsh-fatfish-guard/issues/new/choose)
 
 ![离线救援窗口，显示插件名、变更时间和撤销范围](docs/images/rescue-zh.png)
 
@@ -19,12 +19,20 @@
 
 ## 首次安装
 
-1. 下载发布页上以 **Windows.zip** 结尾的压缩包，完整解压到本地。安装后请保留这个文件夹。
+1. 下载发布页里的 **Fatfish-Guard-0.2.2-Windows.zip**，完整解压到方便找到的地方。安装后请保留这个文件夹。GitHub 自动生成的 Source code 压缩包里没有救援程序。
 2. 打开解压后的 **plugin** 文件夹，里面应有 `package.json`。点击资源管理器地址栏，复制完整路径。
 3. 在 DSH 选择 **插件 → 添加插件 → 安装第三方插件**。粘贴路径，安装并启用，按提示重启 DSH。
-4. 请 Agent 调用 `guardian_status` 检查插件状态。刚装好时，存档数为 0 属于正常情况。
+4. 把下面这句话发给 DSH。看到 **肥鱼魔王护 v0.2.2** 就装好了。初次安装显示 0 份存档很正常。
+
+> 请调用 guardian_status，告诉我肥鱼魔王护的版本、存档数和最近一步能不能撤销。只查看，不要改设置。
 
 没有存档时，双击 **DSH 打不开？点我**，点 **演练一次** 可以用示例记录熟悉操作。演练不会改动真实配置。中英文入口功能相同，可在窗口内切换语言。
+
+## 升级或卸载
+
+如果 DSH 已经打不开，先用原来的救援程序处理。卸载或重装会改变插件列表，之前的记录可能无法再撤销。
+
+在 **插件 → 已安装** 找到 **肥鱼魔王护**，选择 **卸载**，按提示重启。升级时，把新版解压到新文件夹，再按上面的步骤安装，核对版本后再收起旧版。卸载会保留本机存档和救援文件。
 
 ## 记录和确认范围
 
@@ -46,11 +54,17 @@
 
 ## 可选索引
 
-启用 [DSH 自定义插件索引](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/user/guide/plugin-market.md)后，可添加[作者维护的索引](https://raw.githubusercontent.com/wyy542719087-web/dsh-fatfish-guard/main/market/index.json)，搜索 **肥鱼魔王护**。索引指向指定的 Git 提交。通过 Git 安装的用户还需下载 Windows 压缩包获取救援程序。使用本地文件夹安装无需添加索引。
+从本地文件夹安装可以跳过这一步。想在 DSH 里搜索插件，请先在 **插件 → 实验性插件** 开启 **自定义插件索引**，再选 **发现 → 添加索引源**，粘贴下面的地址。
+
+`https://raw.githubusercontent.com/wyy542719087-web/dsh-fatfish-guard/main/market/index.json`
+
+这是 Neil 维护的单插件索引。添加后可以在「发现」里搜 **肥鱼魔王护**，也可以让 Agent 用 `plugin_market` 搜索。通过索引安装会使用指定的 Git 提交，救援程序仍需单独下载 Windows 压缩包。[DSH 索引说明](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/user/guide/plugin-market.zh.md)
 
 ## 兼容性
 
-在 Windows、DSH Web 0.3.0-rc.4、Node.js 24.22.3 上测试。需要 Node.js 24.2 或更新版本和 Windows .NET Framework 4.x。请保留 DSH 使用的 Node.js。暂不支持 Electron 桌面版。其他 DSH 版本建议先在独立环境验证。
+在 Windows 11、Node.js 24.22.3 上测试了 DSH Web **0.3.0-rc.4、0.3.0-rc.5、0.4.0-rc.1、0.4.0-rc.2**。暂不支持 Electron 桌面版。其他 DSH 版本建议先在独立环境验证。
+
+请保留 DSH 使用的 Node.js，版本需符合 DSH 自身要求。单独运行救援程序需要 Node.js 24.2 或更新版本，以及 Windows .NET Framework 4.x。
 
 **救援程序未签名。** Windows 可能提示未知发布者。请核对发布来源和 SHA-256 校验值，或自行从源码构建。
 

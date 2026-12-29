@@ -23,6 +23,15 @@ test('localized metadata selects matching help and preserves package identity',(
     assert.ok(read(join(src,meta.detail)).includes(meta.title))
   }
 })
+test('status in both languages identifies the loaded version without adding a record',async t=>{
+  const f=harness(t)
+  const version=JSON.parse(read(join(src,'package.json'))).version
+  for(const language of ['zh','en']){
+    const result=await f.tool.execute({language})
+    assert.ok(result.startsWith((language==='zh'?'肥鱼魔王护':'Fatfish Guard')+' v'+version+' · '))
+    assert.deepEqual(f.items(),[])
+  }
+})
 test('the status tool points users at the friendly rescue app without a shell', async t=>{
   const f=harness(t)
   const a=await f.tool.execute({language:'zh'}), b=await f.tool.execute({language:'en'})

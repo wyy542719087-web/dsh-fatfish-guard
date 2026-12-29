@@ -1,5 +1,17 @@
 # Fatfish Guard · 肥鱼魔王护
 
+## 0.2.2
+
+- 支持 DSH Web 0.4.0-rc.1 和 0.4.0-rc.2，保留对 0.3.0-rc.4 和 0.3.0-rc.5 的支持。
+- `guardian_status` 显示当前加载的版本，方便安装或升级后核对。
+- 修复窗口关闭时可能触发的后台刷新异常。读取中关闭会先清理临时文件，撤销中关闭会等结果显示后再由你关闭。
+- 补充升级、卸载和自定义索引说明。增加卸载后旧记录拒绝覆盖、换目录重装和版本检查测试。
+
+- Added support for DSH Web 0.4.0-rc.1 and 0.4.0-rc.2. Retested 0.3.0-rc.4 and 0.3.0-rc.5.
+- `guardian_status` now reports the loaded version so you can check an install or update.
+- Fixed a window update race during shutdown. Closing during a read waits for cleanup. During undo, the window stays open to show the result.
+- Added update, removal and index instructions. Added tests for version checks, reinstalling from a different folder and rejecting stale records after uninstall.
+
 ## 0.2.1
 
 - Windows 救援窗口、程序图标和 DSH 插件图标统一使用鲸鱼娘形象。

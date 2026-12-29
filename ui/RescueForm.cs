@@ -20,7 +20,7 @@ namespace Fatfish {
     internal readonly TextBox Target=new TextBox();
     readonly ToolTip Tip=new ToolTip();
     readonly float zoom;
-    bool changing;
+    bool changing,closeAfterRead;
     bool previewOnly;
 
     int Px(int n){return (int)Math.Round(n*zoom);}
@@ -69,7 +69,13 @@ namespace Fatfish {
       Secondary.Click+=(s,e)=>OtherAction();
       Language.Click+=(s,e)=>SwitchLanguage();
       KeyDown+=(s,e)=>{if(e.KeyCode==Keys.Escape && !Busy){e.Handled=true;if(Confirming||Demo)OtherAction();else Close();}};
-      FormClosing+=(s,e)=>{if(Busy && Confirming && e.CloseReason==CloseReason.UserClosing)e.Cancel=true;};
+      FormClosing+=(s,e)=>{
+        if(!Busy || e.CloseReason!=CloseReason.UserClosing)return;
+        e.Cancel=true;
+        // Let a read clean up its temporary files. A write must finish and
+        // show its result before a separate user action can close the window.
+        if(!Confirming)closeAfterRead=true;
+      };
       Shown+=(s,e)=>{if(!previewOnly)Discover();};
       Render();
     }
@@ -109,16 +115,32 @@ namespace Fatfish {
       } catch {changing=false;Data=new Snapshot{state="error"};Render();}
     }
 
-    async void LoadState(bool write) {
-      if(Busy||Folder==null||previewOnly)return;
+    void LoadState(bool write) {
+      if(Busy||Folder==null||previewOnly||IsDisposed||Disposing)return;
       string id=write?Data.id:null;
       if(write&&(!Confirming||String.IsNullOrEmpty(id)||Data.state!="ready"||Demo))return;
+      if(!IsHandleCreated)CreateHandle();
+      string folder=Folder;
+      bool zh=Zh;
       Busy=true;
       Data=new Snapshot{state=write?"writing":"loading"};Render();
-      try {Data=await Task.Run(()=>Engine.Run(Folder,Zh,id));}
-      catch { Data=new Snapshot{state=write?"unknown":"error"}; }
-      Busy=false;Confirming=false;
-      if(!IsDisposed)Render();
+      Task.Run(()=>{
+        Snapshot result;
+        try { result=Engine.Run(folder,zh,id); }
+        catch { result=new Snapshot{state=write?"unknown":"error"}; }
+        // Dispatch explicitly. A host without a synchronization context can
+        // otherwise resume on a worker while the form is being disposed.
+        try {
+          BeginInvoke((MethodInvoker)delegate{
+            if(IsDisposed||Disposing)return;
+            Data=result;Busy=false;Confirming=false;
+            if(closeAfterRead){Close();return;}
+            Render();
+          });
+        } catch(InvalidOperationException) {
+          // The window handle has gone away during shutdown.
+        }
+      });
     }
     internal void MainAction() {
       if(Busy)return;

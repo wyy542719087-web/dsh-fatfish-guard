@@ -1,10 +1,10 @@
 # Fatfish Guard · 肥鱼魔王护
 
-English · [简体中文](README.zh-CN.md)　|　v0.2.1 · Windows · DeepSeek Harness Web · MIT · Neil
+English · [简体中文](README.zh-CN.md)　|　v0.2.2 · Windows · DeepSeek Harness Web · MIT · Neil
 
 Fatfish Guard is a community plugin for DeepSeek Harness (DSH) Creator mode. It records plugin switches your agent changes through the plugin manager. **If DSH stops opening after a change, you can undo the last switch offline in a separate window.** Recording starts when you enable Fatfish Guard.
 
-[Download for Windows](https://github.com/wyy542719087-web/dsh-fatfish-guard/releases/latest) · [Source code](https://github.com/wyy542719087-web/dsh-fatfish-guard)
+[Download for Windows](https://github.com/wyy542719087-web/dsh-fatfish-guard/releases/tag/v0.2.2) · [Source code](https://github.com/wyy542719087-web/dsh-fatfish-guard) · [Report a problem](https://github.com/wyy542719087-web/dsh-fatfish-guard/issues/new/choose)
 
 ![Offline rescue window showing the plugin, time and scope of undo](docs/images/rescue-en.png)
 
@@ -19,12 +19,20 @@ Fatfish Guard is a community plugin for DeepSeek Harness (DSH) Creator mode. It 
 
 ## Install
 
-1. Download the file ending in **Windows.zip** from Releases. Extract the entire archive to a local folder and keep it in place.
+1. Download **Fatfish-Guard-0.2.2-Windows.zip** from Releases. Extract the whole archive to a local folder you can find again. Keep it in place. The automatic GitHub source archives lack the rescue app.
 2. Open the extracted **plugin** folder. You should see `package.json` inside. Click the File Explorer address bar and copy the full path.
 3. In DSH, select **Plugins → Add plugin → Install a third-party plugin**. Paste the path, install, enable and restart DSH as prompted.
-4. Ask your agent to run `guardian_status` to check that the plugin is active. A new installation starts with zero records.
+4. Send the message below to DSH. Look for **Fatfish Guard v0.2.2** in the reply. A first installation starts with zero records.
+
+> Run guardian_status in English. Tell me the Fatfish Guard version, how many records I have and whether I can undo the latest change. Leave my settings alone.
 
 If you have no records, double-click **DSH won’t open – Click me** and choose **Try a demo**. The demo uses sample data and leaves your settings unchanged. Both launchers open the same app. You can switch languages in the window.
+
+## Update or uninstall
+
+If DSH already fails to start, try recovery with your current app first. Removing or reinstalling a plugin changes the activation list and may prevent undoing an earlier change.
+
+In **Plugins → Installed**, find **Fatfish Guard**, select **Uninstall** and restart if prompted. To update, extract the new ZIP to a separate folder, follow the install steps above and check the version before putting the old copy away. Your recovery files and history stay on this computer after removal.
 
 ## What gets recorded
 
@@ -46,11 +54,17 @@ Recovery restores activation settings only. Chats and work files stay in place. 
 
 ## Optional index
 
-With [custom plugin indexes](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/user/guide/plugin-market.md) enabled in DSH, add the [author's index](https://raw.githubusercontent.com/wyy542719087-web/dsh-fatfish-guard/main/market/index.json) and search for **Fatfish Guard**. The index points to a specific Git commit. If you install from Git, download the Windows ZIP separately for the rescue app. Local folder installs require no index.
+Skip this for a local folder install. To search in DSH, enable **Custom plugin indexes** under **Plugins → Experimental plugins**. Choose **Discover → Add index source** and paste this address.
+
+`https://raw.githubusercontent.com/wyy542719087-web/dsh-fatfish-guard/main/market/index.json`
+
+Neil maintains this single-plugin index. Search for **Fatfish Guard** in Discover or ask your agent to find it with `plugin_market`. The index installs a specific Git commit. Download the Windows ZIP separately for the rescue app. [DSH plugin index guide](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/user/guide/plugin-market.md)
 
 ## Compatibility
 
-Tested on Windows with DSH Web 0.3.0-rc.4 and Node.js 24.22.3. Requires Node.js 24.2 or later and Windows .NET Framework 4.x. Keep the Node.js runtime used by DSH available. Electron desktop is unsupported. Test other DSH versions in a separate profile first.
+Tested on Windows 11 with Node.js 24.22.3 and DSH Web **0.3.0-rc.4, 0.3.0-rc.5, 0.4.0-rc.1 and 0.4.0-rc.2**. Electron desktop is unsupported. Test other DSH versions in a separate profile first.
+
+Keep the Node.js runtime required by your DSH version available. The standalone rescue app needs Node.js 24.2 or later and Windows .NET Framework 4.x.
 
 **The rescue executables are unsigned.** Windows may show an unknown publisher. Verify the download source and SHA-256 checksum or build from source.
 

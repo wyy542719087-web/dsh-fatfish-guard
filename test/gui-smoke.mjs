@@ -41,6 +41,7 @@ function fixture(home,name) {
 }
 try{
   mkdirSync(scratch)
+  run('timeout')
   const a=fixture('我的 DSH','alpha')
   const note=join(a.dir,'chat.txt')
   writeFileSync(note,'leave this alone')
@@ -50,6 +51,8 @@ try{
   assert.equal(view.state,'ready',JSON.stringify(view))
   assert.equal(view.id,first)
   assert.equal(view.profile,'我的 DSH / alpha')
+  run('dispatch')
+  assert.deepEqual(a.names(),['base','@local/mini-counter'])
   const busy=markActive(a.vault)
   try {
     assert.equal(run('preview','en').state,'busy')
@@ -85,7 +88,7 @@ try{
   assert.deepEqual(b.names(),['base'])
   assert.equal(read(a.pkg),saved)
   assert.equal(read(note),'leave this alone')
-  console.log('PASS  Windows GUI, both languages, offline undo, inverse, busy host, changed binding and record, edited config, two profiles, clean temp folder')
+  console.log('PASS  Windows GUI, both languages, offline undo, inverse, busy host, changed binding and record, edited config, two profiles, close during read/write, timeout, clean temp folder')
 } finally {
   rmSync(root,{recursive:true,force:true,maxRetries:4})
 }

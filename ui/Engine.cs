@@ -63,6 +63,19 @@ namespace Fatfish {
       }
       return null;
     }
+    internal static void WaitForWorker(Process child,bool writing,int milliseconds) {
+      if(child.WaitForExit(milliseconds))return;
+      if(writing){
+        // An in-flight file replacement must finish. Never interrupt it.
+        child.WaitForExit();
+        return;
+      }
+      // A stuck preview must not prevent the user from closing the window.
+      // Only stop the read-only child we just started for this preview.
+      try {child.Kill();} catch(InvalidOperationException){}
+      child.WaitForExit(2000);
+      throw new TimeoutException();
+    }
     // Only run the four application resources compiled into this EXE.
     // No shell, arbitrary command-line arguments or third-party modules.
     internal static Snapshot Run(string folder, bool zh, string undoId) {
@@ -93,11 +106,7 @@ namespace Fatfish {
           byte[] bytes=Encoding.UTF8.GetBytes(json.Serialize(request));
           child.StandardInput.BaseStream.Write(bytes,0,bytes.Length);
           child.StandardInput.Close();
-          if(!child.WaitForExit(15000)) {
-            // Never interrupt an in-flight file replacement. Wait in this
-            // background task and keep the dialog busy until the result is known.
-            child.WaitForExit();
-          }
+          WaitForWorker(child,undoId!=null,15000);
           if(child.ExitCode!=0 || !Task.WaitAll(new Task[]{output,errors},4000))throw new IOException();
           var data=json.Deserialize<Snapshot>(output.Result);
           if(data==null || String.IsNullOrEmpty(data.state))throw new IOException();

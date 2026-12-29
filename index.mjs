@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto'
 import { lstatSync, readFileSync, realpathSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { basename, isAbsolute, join } from 'node:path'
+import metadata from './package.json' with { type:'json' }
 import { begin, finish, status } from './storage.mjs'
 import { prepare, markActive, checkRescue } from './rescue.mjs'
 import { brand, language, notice, reason, words } from './messages.mjs'
@@ -60,7 +61,7 @@ export function attach(ctx,vault) {
 
   ctx.tools.register({
     name:'guardian_status',
-    description:'肥鱼魔王护 / Fatfish Guard for DeepSeek Harness. Check plugin activation history, rollback availability and offline rescue. 查看启停存档和离线救援入口，只读。Use language zh or en to match the conversation.',
+    description:'肥鱼魔王护 / Fatfish Guard for DeepSeek Harness. Check the installed version, activation history, undo availability and offline rescue. 只读查看当前版本、启停存档、能否撤销和离线救援入口。Use language zh or en to match the conversation.',
     parameters:{type:'object',properties:{language:{type:'string',enum:['zh','en'],description:'Response language / 回复语言'}},additionalProperties:false},
     output:{schema:{type:'string'},render:(_,value)=>[{type:'text',text:value}]},
     async execute(args={}) {
@@ -70,7 +71,7 @@ export function attach(ctx,vault) {
         check()
         const {items,bytes}=status(dir,vault)
         const item=items[0]
-        return [brand[lang]+t(' · 仅保护 Agent 通过 plugin_manager 执行的操作',' · Coverage limited to agent calls to plugin_manager'),
+        return [brand[lang]+' v'+metadata.version+t(' · 仅保护 Agent 通过 plugin_manager 执行的操作',' · Coverage limited to agent calls to plugin_manager'),
           t('本地存档 '+items.length+' 份，约 ','Local records  '+items.length+'  ·  ')+Math.ceil(bytes/1024)+' KiB',
           item ? t('最近变更 ','Last change  ')+item.target+t('。',' · ')+reason(item,lang) :
             t('暂无插件启停记录。','No activation changes recorded.'),

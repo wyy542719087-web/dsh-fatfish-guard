@@ -10,6 +10,17 @@ if ($LASTEXITCODE -ne 0 -or $packageList.Count -ne 1) { throw 'Could not read th
 $package = $packageList[0]
 $archive = 'Fatfish-Guard-' + $package.version + '-Windows'
 if ($archive -notmatch '^Fatfish-Guard-\d+\.\d+\.\d+-Windows$') { throw 'Invalid version' }
+$guide = '先看这里 Read me.txt'
+foreach ($file in @('README.md','README.zh-CN.md',"release\$guide")) {
+  $text = Get-Content -LiteralPath (Join-Path $project $file) -Raw -Encoding utf8
+  if (-not $text.Contains("v$($package.version)") -or -not $text.Contains('guardian_status')) {
+    throw "Missing or stale version check in $file"
+  }
+  if ($file.EndsWith('.md') -and (-not $text.Contains("$archive.zip") -or
+      -not $text.Contains("/releases/tag/v$($package.version)"))) {
+    throw "Windows download instructions out of date in $file"
+  }
+}
 $folder = Join-Path $dest $archive
 $zip = $folder + '.zip'
 if ((Test-Path -LiteralPath $folder) -or (Test-Path -LiteralPath $zip)) { throw 'This release already exists. Keep it intact.' }
@@ -38,7 +49,6 @@ $launchers = @('DSH 打不开？点我.exe',"DSH won’t open – Click me.exe")
 foreach ($file in $launchers) {
   Copy-Item -LiteralPath $gui -Destination (Join-Path $folder $file)
 }
-$guide = '先看这里 Read me.txt'
 Get-Content -LiteralPath (Join-Path $project "release\$guide") -Encoding utf8 |
   Set-Content -LiteralPath (Join-Path $folder $guide) -Encoding utf8BOM
 [IO.Compression.ZipFile]::CreateFromDirectory($folder,$zip,[IO.Compression.CompressionLevel]::Optimal,$true,[Text.Encoding]::UTF8)

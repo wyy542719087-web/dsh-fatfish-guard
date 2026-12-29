@@ -26,7 +26,8 @@ assert.equal(pkg.author,'Neil')
 const url=pkg.homepage
 const commit=git('rev-parse','v'+pkg.version+'^{commit}')
 const stamp=Number(git('show','-s','--format=%ct',commit))
-const tracked=['package.json','icon.png','locale','index.mjs','storage.mjs','rescue.mjs','messages.mjs','decision.mjs','cordis.patch.yml','ui']
+const tracked=['package.json','icon.png','locale','index.mjs','storage.mjs','rescue.mjs','messages.mjs','decision.mjs',
+  'cordis.patch.yml','ui','release','docs/images','README.md','README.zh-CN.md','LICENSE']
 assert.ok(icon.equals(execFileSync('git',['show',commit+':icon.png'],{cwd,windowsHide:true})),'Tagged icon differs from working copy')
 assert.equal(git('diff','--name-only',commit,'--',...tracked),'','Version tag differs from working copy')
 const i18n=key=>Object.fromEntries(['zh','en'].map(l=>[l,json('locale/'+l+'.json').meta[key]]))

@@ -18,17 +18,40 @@ function execute(...args) {
   assert.equal(run.status,0,[run.error?.message,run.stderr,run.stdout].join('\n').slice(-1400))
   return run.stdout
 }
-try {
-  const testPackage=join(lab,'本地插件 Guardian')
-  mkdirSync(testPackage)
-  const meta=JSON.parse(readFileSync(join(bundle,'package.json'),'utf8'))
-  for (const file of ['package.json',...meta.files.filter(x=>!x.includes('*')),'locale']) cpSync(join(bundle,file),join(testPackage,file),{recursive:true})
-  execute('--profile','web','--dump-config')
+const profile=join(env.DSH_HOME,'profiles','web')
+const manifest=()=>JSON.parse(readFileSync(join(profile,'package.json'),'utf8'))
+const dump=()=>execute('--profile','web','--dump-config')
+function install(dir,label) {
+  const testPackage=join(lab,label,'plugin')
+  mkdirSync(testPackage,{recursive:true})
+  const meta=JSON.parse(readFileSync(join(dir,'package.json'),'utf8'))
+  for (const file of ['package.json','LICENSE','README.md',...meta.files.filter(x=>!x.includes('*')),'locale']) {
+    cpSync(join(dir,file),join(testPackage,file),{recursive:true})
+  }
   execute('plugin','--profile','web','add',testPackage)
-  const manifest=JSON.parse(readFileSync(join(env.DSH_HOME,'profiles','web','package.json'),'utf8'))
-  assert.ok(manifest.dependencies[meta.name])
-  assert.ok(manifest.dsh.profile.bundles.includes(meta.name))
-  assert.match(execute('--profile','web','--dump-config'),/id: dsh-guardian/)
+  const installed=JSON.parse(readFileSync(join(profile,'node_modules',meta.name,'package.json'),'utf8'))
+  assert.equal(installed.version,meta.version)
+  assert.ok(manifest().dependencies[meta.name])
+  assert.deepEqual(manifest().dsh.profile.bundles.filter(n=>n===meta.name),[meta.name])
+  assert.equal(dump().match(/\bid: dsh-guardian\b/g)?.length,1)
+  return meta.name
+}
+function uninstall(name) {
+  execute('plugin','--profile','web','remove',name)
+  assert.ok(!manifest().dependencies?.[name])
+  assert.ok(!manifest().dsh.profile.bundles?.includes(name))
+  assert.doesNotMatch(dump(),/\bid: dsh-guardian\b/)
+}
+try {
+  const project=join(lab,'工作笔记 project.txt')
+  writeFileSync(project,'untouched')
+  dump()
+  if(process.argv[4]){
+    const previous=install(resolve(process.argv[4]),'旧版 Guardian')
+    uninstall(previous)
+    console.log('PASS  previous package installed and removed cleanly from the same Web profile')
+  }
+  const name=install(bundle,'本地插件 Guardian')
   console.log('PASS  official DSH command installed local package and enabled Guardian in Web config')
   const patch=join(lab,'no-cua.yml')
   writeFileSync(patch,'- id: ui-cua\n  disabled: true\n- id: cua-runtime\n  disabled: true\n')
@@ -36,6 +59,7 @@ try {
   const child=spawn(process.execPath,[cli,'web','--patch',patch,'--host','127.0.0.1','--port','0','--no-open'],
     {cwd:lab,env,windowsHide:true,timeout:35000,stdio:['pipe','pipe','pipe']})
   const closed=once(child,'close')
+  let recovery,original
   let text=''
   const collect=chunk=>{text=(text+chunk.toString()).slice(-10000)}
   child.stdout.on('data',collect)
@@ -58,6 +82,8 @@ try {
     const dir=readdirSync(vaultRoot).find(x=>x.startsWith('web-'))
     assert.ok(dir)
     const vault=join(vaultRoot,dir)
+    recovery=join(vault,'rescue.json')
+    original=readFileSync(recovery)
     const files=readdirSync(vault)
     for(const file of ['rescue.mjs','storage.mjs','rescue.json','DSH 紧急救援.cmd'])assert.ok(files.includes(file),file)
     assert.ok(files.some(x=>/^active-\d+-/.test(x)))
@@ -69,4 +95,12 @@ try {
     if(child.exitCode===null)child.kill()
     await closed
   }
+  uninstall(name)
+  assert.deepEqual(readFileSync(recovery),original)
+  assert.equal(readFileSync(project,'utf8'),'untouched')
+  console.log('PASS  removed from Web profile, recovery binding and adjacent project retained')
+  assert.equal(install(bundle,'重装 Guardian'),name)
+  assert.deepEqual(readFileSync(recovery),original)
+  assert.equal(readFileSync(project,'utf8'),'untouched')
+  console.log('PASS  reinstalled from a different path, one active entry and exact package version')
 } finally { rmSync(lab,{recursive:true,force:true,maxRetries:4}) }

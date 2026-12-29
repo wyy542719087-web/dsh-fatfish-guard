@@ -7,6 +7,7 @@ using System.Drawing.Imaging;
 using System.Web.Script.Serialization;
 using System.Threading;
 using System.Reflection;
+using System.Diagnostics;
 
 namespace Fatfish {
   internal static class NativeLab {
@@ -62,6 +63,21 @@ namespace Fatfish {
       try {Run(args);}catch(Exception e){Console.Error.WriteLine(e.GetType()+" "+e.Message+" "+e.StackTrace);Environment.ExitCode=1;}
     }
     static void Run(string[] args){
+      if(args[0]=="idle"){Thread.Sleep(250);return;}
+      if(args[0]=="timeout"){
+        var start=new ProcessStartInfo(Application.ExecutablePath,"idle"){UseShellExecute=false,CreateNoWindow=true};
+        using(var child=Process.Start(start)){
+          bool timedOut=false;
+          try {Engine.WaitForWorker(child,false,1);}catch(TimeoutException){timedOut=true;}
+          Check(timedOut && child.HasExited,"preview timeout left a worker behind");
+        }
+        using(var child=Process.Start(start)){
+          Engine.WaitForWorker(child,true,1);
+          Check(child.HasExited && child.ExitCode==0,"write worker interrupted");
+        }
+        Console.WriteLine("PASS  preview timeout, write completion");
+        return;
+      }
       Application.EnableVisualStyles();
       Application.SetCompatibleTextRenderingDefault(false);
       if(args[0]=="icon"){Art.WriteIco(args[1]);return;}
@@ -126,6 +142,30 @@ namespace Fatfish {
         }
         return;
       }
+      if(args[0]=="dispatch"){
+        // Unshown forms can lose the implicit WinForms context between
+        // DoEvents calls. Completion must still run on the window thread.
+        WindowsFormsSynchronizationContext.AutoInstall=false;
+        SynchronizationContext.SetSynchronizationContext(null);
+        Control.CheckForIllegalCrossThreadCalls=true;
+        using(var f=new RescueForm(true)){
+          var owner=Thread.CurrentThread.ManagedThreadId;
+          int wrong=0,completed=0;
+          f.Primary.EnabledChanged+=(s,e)=>{
+            if(Thread.CurrentThread.ManagedThreadId!=owner)Interlocked.Increment(ref wrong);
+            if(f.Primary.Enabled)Interlocked.Increment(ref completed);
+          };
+          f.Discover();Drain(f);
+          for(int i=0;i<200 && Volatile.Read(ref completed)==0;i++){Application.DoEvents();Thread.Sleep(5);}
+          Check(Volatile.Read(ref wrong)==0,"background thread refreshed a control");
+          Check(completed==1 && f.Data.state=="ready" && f.Primary.Enabled,"missing UI update");
+          f.Discover();Check(f.Busy,"read ended without window dispatch");
+          f.Close();Drain(f);
+          Check(f.IsDisposed,"close during a read left the window open");
+          Console.WriteLine("PASS  window-thread update and close during read without an implicit context");
+        }
+        return;
+      }
       if(args[0]=="exercise"){
         using(var f=new RescueForm(args[1]=="zh")){
           f.Discover();Drain(f);
@@ -135,8 +175,12 @@ namespace Fatfish {
           f.MainAction();Check(f.Confirming,"missing review");
           Check(!f.Primary.Bounds.IntersectsWith(review),"double click can confirm");
           f.OtherAction();Check(!f.Confirming && f.Data.id==id,"cancel changed the snapshot");
-          f.MainAction();f.MainAction();Drain(f);
-          Check(f.Data.state=="done","failed "+f.Data.state);
+          f.MainAction();f.MainAction();
+          Check(f.Busy,"write ended without window dispatch");
+          f.Close();
+          Check(!f.IsDisposed,"closed during a write");
+          Drain(f);
+          Check(!f.IsDisposed && f.Data.state=="done","failed "+f.Data.state);
           Console.WriteLine("PASS  native preview, review, cancel, confirm, verified restore");
         }
         return;
