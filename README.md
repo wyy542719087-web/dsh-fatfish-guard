@@ -72,6 +72,16 @@ Enable **Custom plugin indexes** under **Plugins → Experimental plugins**. Ope
 
 Search for **Fatfish Guard**. Neil maintains this index. It installs a specific Git commit. Download the [Windows ZIP](https://github.com/wyy542719087-web/dsh-fatfish-guard/releases/tag/v0.2.2) separately for the rescue app.
 
+### Install from Git (optional)
+
+For DSH Web on Windows, this command installs the plugin only. Get the unsigned recovery app from the [Windows ZIP](https://github.com/wyy542719087-web/dsh-fatfish-guard/releases/tag/v0.2.2). Skip this command if you already installed the plugin from the ZIP.
+
+```sh
+dsh plugin --profile web add git+https://github.com/wyy542719087-web/dsh-fatfish-guard.git#62c25516c6574190129522d31bcadeec77b8c983
+```
+
+本项目授权 [DSH Plugin](https://dsh-plugin.org/) 收录本仓库，并在该站展示插件信息。
+
 ## Compatibility
 
 - Tested on Windows 11 with Node.js 24.22.3 and DSH Web 0.3.0-rc.4, 0.3.0-rc.5, 0.4.0-rc.1 and 0.4.0-rc.2. Electron desktop is unsupported.

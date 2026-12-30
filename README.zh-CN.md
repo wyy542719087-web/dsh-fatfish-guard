@@ -72,6 +72,16 @@ Agent 卸载插件、跳过版本检查、允许安装脚本运行，或停用�
 
 添加后搜索「肥鱼魔王护」。该索引由 Neil 维护，通过 Git 安装指定版本。Windows 救援程序需从[发布页](https://github.com/wyy542719087-web/dsh-fatfish-guard/releases/tag/v0.2.2)单独下载。
 
+### 从 Git 安装（可选）
+
+下面的命令只安装插件。图形救援程序在 [Windows 压缩包](https://github.com/wyy542719087-web/dsh-fatfish-guard/releases/tag/v0.2.2) 里，尚未签名。如果已经用压缩包安装过插件，请跳过这一步。
+
+```sh
+dsh plugin --profile web add git+https://github.com/wyy542719087-web/dsh-fatfish-guard.git#62c25516c6574190129522d31bcadeec77b8c983
+```
+
+本项目授权 [DSH Plugin](https://dsh-plugin.org/) 收录本仓库，并在该站展示插件信息。
+
 ## 兼容性
 
 - 实测环境为 Windows 11、Node.js 24.22.3、DSH Web 0.3.0-rc.4、0.3.0-rc.5、0.4.0-rc.1、0.4.0-rc.2。暂不支持 Electron 桌面版。
